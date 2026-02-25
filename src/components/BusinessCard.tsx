@@ -55,6 +55,11 @@ export default function BusinessCard() {
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
 
+  const goToPhase = (phase: number) => {
+    const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
+    window.scrollTo({ top: phase * h, behavior: 'smooth' })
+  }
+
   let rx = 0, ry = 0, sc = 1, tx = 0, ty = 0
   let cardOpacity = 0, hookOpacity = 0
   let contentKey = 'intro'
@@ -120,13 +125,51 @@ export default function BusinessCard() {
       }}>
         <span style={{ fontWeight: 700, letterSpacing: -0.5, fontSize: 14 }}>Long Nguyen</span>
         {!mobile && (
-          <a href="https://www.linkedin.com/in/long-nguyen-a3b6326a" target="_blank" style={{ fontSize: 13, color: colors.textMuted, cursor: 'pointer' }}>LinkedIn</a>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            {[
+              { label: 'Who I Am', phase: 0.20 },
+              { label: 'What I Do', phase: 0.44 },
+              { label: 'How I Help', phase: 0.62 },
+              { label: 'Contact', phase: 0.92 },
+            ].map((item) => (
+              <button
+                key={item.label}
+                onClick={() => goToPhase(item.phase)}
+                style={{
+                  background: 'transparent', border: 'none', color: colors.textMuted,
+                  fontSize: 12, cursor: 'pointer', padding: 0
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         )}
-        <button onClick={() => document.documentElement.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })} style={{
+        <button onClick={() => goToPhase(0.92)} style={{
           background: colors.accent, color: colors.primary, border: 'none',
           padding: '8px 16px', borderRadius: 25, fontSize: 12, fontWeight: 600, cursor: 'pointer'
         }}>Book a Call</button>
       </nav>
+
+
+      {mobile && (
+        <div style={{
+          position: 'fixed', top: 74, left: '50%', transform: 'translateX(-50%)', zIndex: 90,
+          display: 'flex', gap: 8, background: 'rgba(13,13,18,0.65)',
+          border: `1px solid ${colors.border}`, borderRadius: 20, padding: '6px 10px', backdropFilter: 'blur(10px)'
+        }}>
+          {[
+            { label: 'Who', phase: 0.20 },
+            { label: 'Do', phase: 0.44 },
+            { label: 'Help', phase: 0.62 },
+            { label: 'Call', phase: 0.92 },
+          ].map((item) => (
+            <button key={item.label} onClick={() => goToPhase(item.phase)} style={{
+              background: 'transparent', border: 'none', color: '#cbd5e1', fontSize: 11, cursor: 'pointer'
+            }}>{item.label}</button>
+          ))}
+        </div>
+      )}
 
       <div style={{ minHeight: '600vh' }}>
         <div style={{
@@ -147,7 +190,7 @@ export default function BusinessCard() {
             </div>
           )}
 
-          {sectionLabel && cardOpacity > 0.5 && (
+          {sectionLabel && cardOpacity > 0.5 && contentKey !== 'contact' && (
             <div style={{
               position: 'absolute', top: mobile ? 'calc(50% - 190px)' : 'calc(50% - 220px)', left: '50%', transform: 'translateX(-50%)',
               fontSize: mobile ? 12 : 14, letterSpacing: 2.2, color: '#f0d98a', fontWeight: 700, opacity: 0.95
