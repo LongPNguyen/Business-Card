@@ -286,11 +286,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Edges - gold/black gradient */}
+            {/* Edges - gold/black gradient (desktop only) */}
+            {!mobile && !showMobileContactOverlay && (
+              <>
             <div style={{ position: 'absolute', left: -5, top: 0, width: 10, height: '100%', background: 'linear-gradient(180deg, #a88a1c 0%, #0d0d0d 100%)', transform: 'rotateY(-90deg)', transformOrigin: 'right' }} />
             <div style={{ position: 'absolute', right: -5, top: 0, width: 10, height: '100%', background: 'linear-gradient(180deg, #a88a1c 0%, #0d0d0d 100%)', transform: 'rotateY(90deg)', transformOrigin: 'left' }} />
             <div style={{ position: 'absolute', top: -5, left: 0, width: '100%', height: 10, background: '#a88a1c', transform: 'rotateX(90deg)', transformOrigin: 'bottom' }} />
             <div style={{ position: 'absolute', bottom: -5, left: 0, width: '100%', height: 10, background: '#0d0d0d', transform: 'rotateX(-90deg)', transformOrigin: 'top' }} />
+              </>
+            )}
           </div>
         </div>
 
