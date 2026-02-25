@@ -55,8 +55,13 @@ function CardScene({ progress }: CardSceneProps) {
 
 export default function HomePage() {
   const [progress, setProgress] = useState(0)
+  const [supportsWebGL, setSupportsWebGL] = useState(true)
 
   useEffect(() => {
+    const test = document.createElement('canvas')
+    const gl = test.getContext('webgl') || test.getContext('experimental-webgl')
+    setSupportsWebGL(Boolean(gl))
+
     const onScroll = () => {
       const max = Math.max(window.innerHeight * 1.15, 1)
       setProgress(Math.min(window.scrollY / max, 1))
@@ -72,9 +77,15 @@ export default function HomePage() {
         <div className="sticky top-0 h-screen overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.09),transparent_35%),radial-gradient(circle_at_80%_90%,rgba(255,255,255,0.06),transparent_35%)]" />
 
-          <Canvas camera={{ position: [0, 0, 2.3], fov: 34 }} dpr={[1, 1.4]}>
-            <CardScene progress={progress} />
-          </Canvas>
+          {supportsWebGL ? (
+            <Canvas camera={{ position: [0, 0, 2.3], fov: 34 }} dpr={[1, 1.4]}>
+              <CardScene progress={progress} />
+            </Canvas>
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-[320px] h-[200px] rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-800 shadow-[0_30px_120px_rgba(0,0,0,0.55)]" />
+            </div>
+          )}
 
           <div className="absolute inset-0 flex items-center px-6 md:px-14">
             <div className="w-full max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
