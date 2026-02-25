@@ -4,43 +4,49 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
-type CardSceneProps = { progress: number }
+type Stage = 0 | 1 | 2 | 3 | 4
 
-function CardScene({ progress }: CardSceneProps) {
+function CardScene({ progress, mobile }: { progress: number; mobile: boolean }) {
   const groupRef = useRef<THREE.Group>(null)
 
   useFrame((state, delta) => {
     if (!groupRef.current) return
-
     const p = THREE.MathUtils.clamp(progress, 0, 1)
-    const targetY = p * Math.PI
-    const targetX = THREE.MathUtils.lerp(0.02, 0.18, p)
-    const targetZ = THREE.MathUtils.lerp(2.3, 0.8, p)
 
-    groupRef.current.rotation.y = THREE.MathUtils.damp(groupRef.current.rotation.y, targetY, 4.2, delta)
-    groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, targetX, 3.8, delta)
-    state.camera.position.z = THREE.MathUtils.damp(state.camera.position.z, targetZ, 4, delta)
+    // Smooth but obvious motion arc
+    const ry = THREE.MathUtils.lerp(0, Math.PI * 1.05, p)
+    const rx = THREE.MathUtils.lerp(0.03, 0.22, p)
+    const rz = THREE.MathUtils.lerp(0, -0.08, Math.min(p * 1.2, 1))
+    const camZ = THREE.MathUtils.lerp(2.6, 1.05, p)
+
+    groupRef.current.rotation.y = THREE.MathUtils.damp(groupRef.current.rotation.y, ry, 4, delta)
+    groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, rx, 4, delta)
+    groupRef.current.rotation.z = THREE.MathUtils.damp(groupRef.current.rotation.z, rz, 4, delta)
+
+    state.camera.position.z = THREE.MathUtils.damp(state.camera.position.z, camZ, 4, delta)
     state.camera.lookAt(0, 0, 0)
   })
 
+  const width = mobile ? 2.1 : 3.2
+  const height = mobile ? 3.2 : 2
+
   const front = useMemo(
-    () => new THREE.MeshPhysicalMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.25, clearcoat: 0.55 }),
+    () => new THREE.MeshPhysicalMaterial({ color: '#1e293b', roughness: 0.32, metalness: 0.22, clearcoat: 0.55 }),
     []
   )
   const back = useMemo(
-    () => new THREE.MeshPhysicalMaterial({ color: '#e5e7eb', roughness: 0.75, metalness: 0.04, clearcoat: 0.15 }),
+    () => new THREE.MeshPhysicalMaterial({ color: '#e2e8f0', roughness: 0.78, metalness: 0.04, clearcoat: 0.08 }),
     []
   )
 
   return (
     <>
       <ambientLight intensity={0.75} />
-      <directionalLight intensity={1.2} position={[3, 3, 2]} />
-      <pointLight intensity={0.35} position={[-3, -2, 2]} />
-
+      <directionalLight position={[3, 2, 2]} intensity={1.15} />
+      <pointLight position={[-2, -2, 2]} intensity={0.25} />
       <group ref={groupRef}>
         <mesh>
-          <boxGeometry args={[3.15, 1.95, 0.05]} />
+          <boxGeometry args={[width, height, 0.05]} />
           <meshStandardMaterial color="#111827" attach="material-0" />
           <meshStandardMaterial color="#111827" attach="material-1" />
           <meshStandardMaterial color="#111827" attach="material-2" />
@@ -53,143 +59,120 @@ function CardScene({ progress }: CardSceneProps) {
   )
 }
 
+const STAGES: { title: string; body: string; cta?: string }[] = [
+  {
+    title: 'Websites that turn visitors into customers.',
+    body: 'For local businesses ready to grow.',
+    cta: 'Book a Call',
+  },
+  {
+    title: 'Who I help',
+    body: 'Founders and service businesses that need more qualified leads, not more noise.',
+  },
+  {
+    title: 'What I build',
+    body: 'Conversion-first websites, clear offer positioning, and funnel structure that drives action.',
+  },
+  {
+    title: 'Outcomes',
+    body: 'Higher trust, better conversion rates, and a simpler path from visitor to booked conversation.',
+  },
+  {
+    title: 'Start here',
+    body: 'Tell me your current offer and traffic source. I will map the fastest upgrade path.',
+  },
+]
+
 export default function HomePage() {
   const [progress, setProgress] = useState(0)
   const [supportsWebGL, setSupportsWebGL] = useState(true)
+  const [mobile, setMobile] = useState(false)
 
   useEffect(() => {
     const test = document.createElement('canvas')
     const gl = test.getContext('webgl') || test.getContext('experimental-webgl')
     setSupportsWebGL(Boolean(gl))
 
+    const onResize = () => setMobile(window.innerWidth < 768)
     const onScroll = () => {
-      const max = Math.max(window.innerHeight * 1.15, 1)
+      const max = Math.max(window.innerHeight * 3.2, 1)
       setProgress(Math.min(window.scrollY / max, 1))
     }
+
+    onResize()
     onScroll()
+    window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
+  const stage = Math.min(4, Math.floor(progress * 5)) as Stage
+
   return (
-    <main className="min-h-screen bg-[#04070d] text-slate-100">
-      <section className="relative min-h-[165vh] border-b border-white/10">
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.09),transparent_35%),radial-gradient(circle_at_80%_90%,rgba(255,255,255,0.06),transparent_35%)]" />
+    <main className="min-h-screen bg-[#030712] text-slate-100 overflow-x-hidden">
+      <section className="relative h-[430vh]">
+        <div className="sticky top-0 h-screen border-b border-white/10">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.08),transparent_35%),radial-gradient(circle_at_80%_85%,rgba(255,255,255,0.06),transparent_35%)]" />
 
-          {supportsWebGL ? (
-            <Canvas camera={{ position: [0, 0, 2.3], fov: 34 }} dpr={[1, 1.4]}>
-              <CardScene progress={progress} />
-            </Canvas>
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-[320px] h-[200px] rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-800 shadow-[0_30px_120px_rgba(0,0,0,0.55)]" />
-            </div>
-          )}
-
-          <div className="absolute inset-0 flex items-center px-6 md:px-14">
-            <div className="w-full max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.28em] text-slate-400 mb-5">Long Nguyen</p>
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-semibold leading-[1.04] max-w-4xl">
-                  I build conversion-first digital systems that help local businesses close more clients.
-                </h1>
-                <p className="mt-6 text-lg md:text-xl text-slate-300 max-w-2xl">
-                  Clear positioning. Premium web presence. Direct response flow.
-                </p>
-
-                <div className="mt-10 flex items-center gap-6">
-                  <a
-                    href="#cta"
-                    className="inline-flex items-center justify-center bg-white text-slate-900 px-7 py-3.5 rounded-md text-sm font-semibold tracking-wide hover:bg-slate-200 transition-colors"
-                  >
-                    Book Strategy Call
-                  </a>
-                  <a href="#offer" className="text-sm tracking-wide text-slate-300 hover:text-white transition-colors">
-                    View Offer →
-                  </a>
+          <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+            <div className="w-full max-w-5xl px-5">
+              {/* Card overlay content, always centered to avoid drift */}
+              <div className="mx-auto w-[290px] h-[440px] md:w-[520px] md:h-[320px] rounded-2xl border border-white/20 bg-white/[0.06] backdrop-blur-sm shadow-[0_30px_120px_rgba(0,0,0,0.55)]">
+                <div className="h-full p-5 md:p-7 flex flex-col justify-between">
+                  <div className="text-[11px] uppercase tracking-[0.25em] text-slate-300">Long Nguyen</div>
+                  <div>
+                    <h1 className="text-3xl md:text-5xl font-semibold leading-[1.05]">{STAGES[stage].title}</h1>
+                    <p className="mt-3 text-base md:text-xl text-slate-200">{STAGES[stage].body}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs text-slate-300">bc.post2site.com</span>
+                    <span className="w-9 h-9 rounded-full border border-white/35 grid place-items-center text-xs text-white">LN</span>
+                  </div>
                 </div>
               </div>
 
-              <aside className="bg-white/[0.045] border border-white/15 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-slate-400 mb-4">Interactive Card Reveal</p>
-                <h2 className="text-2xl md:text-3xl leading-tight font-medium mb-4">Scroll to flip and inspect how I help.</h2>
-                <ul className="space-y-2.5 text-slate-300 text-[15px] leading-relaxed">
-                  <li>Who I help: founders and growth-minded businesses</li>
-                  <li>What I deliver: positioning, site, and conversion architecture</li>
-                  <li>Why it works: every section drives a next step</li>
-                </ul>
-              </aside>
+              <div className="mt-6 md:mt-8 flex items-center justify-center gap-4 pointer-events-auto">
+                <a href="#contact" className="bg-white text-slate-900 px-6 py-3 rounded-md text-sm font-semibold hover:bg-slate-200 transition-colors">
+                  Book a Call
+                </a>
+                <a href="#contact" className="text-slate-300 text-sm hover:text-white transition-colors">
+                  Get Audit →
+                </a>
+              </div>
             </div>
           </div>
+
+          {supportsWebGL ? (
+            <Canvas camera={{ position: [0, 0, 2.6], fov: 34 }} dpr={[1, 1.5]}>
+              <CardScene progress={progress} mobile={mobile} />
+            </Canvas>
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-[220px] h-[340px] md:w-[360px] md:h-[230px] rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-800" />
+            </div>
+          )}
         </div>
       </section>
 
-      <section id="offer" className="py-24 md:py-32 px-6 md:px-14 border-b border-white/10">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-slate-400 mb-4">Offer</p>
-          <h2 className="text-3xl md:text-5xl font-semibold mb-5 leading-tight max-w-4xl">
-            One focused growth stack designed to turn attention into booked conversations.
-          </h2>
-          <p className="text-slate-300 text-lg max-w-3xl mb-12">
-            No bloated portfolio. No visual noise. Just the essentials that move qualified visitors to action.
-          </p>
+      <section id="contact" className="px-5 py-20 md:py-28">
+        <div className="max-w-3xl mx-auto rounded-2xl border border-white/15 bg-white/[0.04] p-6 md:p-10">
+          <h2 className="text-3xl md:text-4xl font-semibold mb-3">Let’s build your growth card.</h2>
+          <p className="text-slate-300 mb-8">Share your business and offer. I’ll send a focused plan to increase conversions.</p>
 
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                title: 'Positioning Precision',
-                desc: 'Your message gets distilled into one sharp promise your best clients understand in seconds.',
-              },
-              {
-                title: 'Premium Presence',
-                desc: 'A clean, high-trust interface that reflects the quality of your service and makes buying easy.',
-              },
-              {
-                title: 'Conversion Structure',
-                desc: 'Intentional CTA hierarchy and page flow that guides visitors toward call booking or audit request.',
-              },
-            ].map((item) => (
-              <article key={item.title} className="rounded-2xl border border-white/12 bg-white/[0.03] p-7">
-                <h3 className="text-xl font-medium mb-3">{item.title}</h3>
-                <p className="text-slate-300 leading-relaxed">{item.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+          <form className="space-y-4">
+            <input className="w-full bg-[#070f1f] border border-white/15 rounded-md px-4 py-3 outline-none focus:border-white/40" placeholder="Name" />
+            <input className="w-full bg-[#070f1f] border border-white/15 rounded-md px-4 py-3 outline-none focus:border-white/40" placeholder="Email" />
+            <textarea className="w-full min-h-28 bg-[#070f1f] border border-white/15 rounded-md px-4 py-3 outline-none focus:border-white/40" placeholder="Business type + current website + goal" />
+            <button type="button" className="bg-white text-slate-900 px-6 py-3 rounded-md text-sm font-semibold hover:bg-slate-200 transition-colors">
+              Send Inquiry
+            </button>
+          </form>
 
-      <section className="py-24 md:py-28 px-6 md:px-14 border-b border-white/10">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-slate-400 mb-4">Proof</p>
-          <h2 className="text-3xl md:text-5xl font-semibold mb-10">Social proof blocks ready for real wins.</h2>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="rounded-2xl border border-dashed border-white/20 p-7 min-h-[170px] bg-white/[0.02]">
-                <p className="text-slate-300">Case Study / Testimonial {item}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="cta" className="py-24 md:py-32 px-6 md:px-14">
-        <div className="max-w-4xl mx-auto text-center rounded-3xl border border-white/15 bg-white/[0.045] p-10 md:p-14">
-          <h2 className="text-3xl md:text-5xl font-semibold leading-tight mb-5">Ready to turn your website into a client acquisition asset?</h2>
-          <p className="text-slate-300 text-lg mb-9">Choose your next step.</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#"
-              className="inline-flex items-center justify-center bg-white text-slate-900 px-7 py-3.5 rounded-md text-sm font-semibold tracking-wide hover:bg-slate-200 transition-colors"
-            >
-              Book Call
-            </a>
-            <a
-              href="#"
-              className="inline-flex items-center justify-center border border-white/35 px-7 py-3.5 rounded-md text-sm font-medium tracking-wide hover:border-white/75 transition-colors"
-            >
-              Get Free Audit
-            </a>
+          <div className="mt-7 text-sm text-slate-300">
+            Contact: long@longnguyenofficial.com · Kansas City, MO
           </div>
         </div>
       </section>
