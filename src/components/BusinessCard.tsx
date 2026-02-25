@@ -64,7 +64,7 @@ export default function BusinessCard() {
   let cardOpacity = 0, hookOpacity = 0
   let contentKey = 'intro'
   let sectionLabel = ''
-  let cardWidth = mobile ? 340 : 520
+  let cardWidth = mobile ? 320 : 520
   let cardHeight = mobile ? 280 : 300
   let currentTheme = cardThemes.intro
 
@@ -99,12 +99,12 @@ export default function BusinessCard() {
     const t = (p - 0.72) / 0.10
     cardOpacity = 1; rx = mix(8, 180, t); ry = mix(15, 0, t); sc = mix(1.02, mobile ? 1.0 : 0.98, t)
     contentKey = 'services'
-    cardWidth = mix(mobile ? 340 : 520, mobile ? 360 : 860, t)
+    cardWidth = mix(mobile ? 320 : 520, mobile ? 332 : 860, t)
     cardHeight = mix(mobile ? 280 : 300, mobile ? 520 : 460, t)
   } else {
     cardOpacity = 1; rx = 180; ry = 0; sc = mobile ? 1 : 1.02
     sectionLabel = 'GET IN TOUCH'; contentKey = 'contact'
-    cardWidth = mobile ? 360 : 860; cardHeight = mobile ? 520 : 460; ty = mobile ? 0 : -12
+    cardWidth = mobile ? 332 : 860; cardHeight = mobile ? 520 : 460; ty = mobile ? 0 : -12
   }
 
   return (
@@ -152,24 +152,6 @@ export default function BusinessCard() {
       </nav>
 
 
-      {mobile && (
-        <div style={{
-          position: 'fixed', top: 74, left: '50%', transform: 'translateX(-50%)', zIndex: 90,
-          display: 'flex', gap: 8, background: 'rgba(13,13,18,0.65)',
-          border: `1px solid ${colors.border}`, borderRadius: 20, padding: '6px 10px', backdropFilter: 'blur(10px)'
-        }}>
-          {[
-            { label: 'Who', phase: 0.20 },
-            { label: 'Do', phase: 0.44 },
-            { label: 'Help', phase: 0.62 },
-            { label: 'Call', phase: 0.92 },
-          ].map((item) => (
-            <button key={item.label} onClick={() => goToPhase(item.phase)} style={{
-              background: 'transparent', border: 'none', color: '#cbd5e1', fontSize: 11, cursor: 'pointer'
-            }}>{item.label}</button>
-          ))}
-        </div>
-      )}
 
       <div style={{ minHeight: '600vh' }}>
         <div style={{
@@ -253,16 +235,19 @@ export default function BusinessCard() {
                 boxShadow: '0 30px 60px rgba(0,0,0,0.6)',
                 padding: mobile ? 20 : 32, color: colors.text, display: 'flex', flexDirection: 'column'
               }}>
-                <div style={{ marginBottom: mobile ? 12 : 20 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <div style={{ marginBottom: mobile ? 10 : 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                     <div style={{ fontSize: mobile ? 20 : 26, fontFamily: 'Georgia, serif', color: colors.accent, letterSpacing: 2 }}>LN</div>
                     <div style={{ fontSize: 8, letterSpacing: 2, color: colors.accent }}>★★★★★</div>
                   </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: mobile ? 9 : 10, color: '#9ca3af', marginBottom: 8 }}>
+                    <span>long@longnguyenofficial.com</span>
+                    <a href="https://www.linkedin.com/in/long-nguyen-a3b6326a" target="_blank" style={{ color: colors.accent, textDecoration: 'none' }}>LinkedIn →</a>
+                  </div>
                   <div style={{ fontSize: mobile ? 10 : 11, letterSpacing: 1, color: colors.accent, fontWeight: 600 }}>BOOK A CALL</div>
-                  <div style={{ fontSize: mobile ? 9 : 10, color: '#cbd5e1', marginTop: 2 }}>Let's discuss your project</div>
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}>
-                  <div style={{ display: 'flex', gap: mobile ? 8 : 10 }}>
+                  <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', gap: mobile ? 8 : 10 }}>
                     <input placeholder="Name" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
                     <input placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
                   </div>
@@ -271,10 +256,7 @@ export default function BusinessCard() {
                   <textarea placeholder="Tell me about your project..." rows={mobile ? 3 : 4} style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
                   <button style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
                 </div>
-                <div style={{ marginTop: mobile ? 10 : 14, fontSize: mobile ? 10 : 11, color: '#d1d5db', display: 'flex', justifyContent: 'space-between' }}>
-                  <span>long@longnguyenofficial.com</span>
-                  <a href="https://www.linkedin.com/in/long-nguyen-a3b6326a" target="_blank" style={{ color: colors.accent, textDecoration: 'none' }}>LinkedIn →</a>
-                </div>
+{/* Contact info moved to header */}
               </div>
 
               {/* Removed 3D edges - they cause visual glitches at corners */}
