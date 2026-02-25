@@ -140,7 +140,7 @@ export default function BusinessCard() {
                 Websites that turn visitors into{' '}
                 <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', color: colors.accent }}>revenue.</span>
               </h1>
-              <p style={{ fontSize: 15, color: colors.textMuted, marginBottom: 24, lineHeight: 1.6 }}>
+              <p style={{ fontSize: 16, color: '#d1d5db', marginBottom: 24, lineHeight: 1.65 }}>
                 Full-stack development + AI automation for local businesses ready to scale.
               </p>
               <div style={{ fontSize: 13, color: colors.textMuted, opacity: 0.7 }}>↓ Scroll to learn more</div>
@@ -149,8 +149,8 @@ export default function BusinessCard() {
 
           {sectionLabel && cardOpacity > 0.5 && (
             <div style={{
-              position: 'absolute', top: mobile ? 80 : 100, left: '50%', transform: 'translateX(-50%)',
-              fontSize: 11, letterSpacing: 3, color: colors.accent, fontWeight: 500, opacity: 0.8
+              position: 'absolute', top: mobile ? 'calc(50% - 190px)' : 'calc(50% - 220px)', left: '50%', transform: 'translateX(-50%)',
+              fontSize: mobile ? 12 : 14, letterSpacing: 2.2, color: '#f0d98a', fontWeight: 700, opacity: 0.95
             }}>{sectionLabel}</div>
           )}
 
@@ -184,7 +184,7 @@ export default function BusinessCard() {
                       <div style={{ fontSize: mobile ? 8 : 9, letterSpacing: 4, opacity: 0.6, marginBottom: 10 }}>I BUILD</div>
                       <div style={{ fontSize: mobile ? 20 : 28, fontFamily: 'Georgia, serif', lineHeight: 1.3 }}>Websites<br/>& Automations</div>
                       <div style={{ width: 40, height: 1, background: 'currentColor', opacity: 0.25, margin: '14px auto' }} />
-                      <div style={{ fontSize: mobile ? 9 : 11, letterSpacing: 1, opacity: 0.7, lineHeight: 1.6 }}>That convert visitors<br/>into paying customers</div>
+                      <div style={{ fontSize: mobile ? 10 : 12, letterSpacing: 0.8, opacity: 0.88, lineHeight: 1.6 }}>That convert visitors<br/>into paying customers</div>
                     </div>
                   )}
                   {contentKey === 'services' && (
@@ -192,7 +192,7 @@ export default function BusinessCard() {
                       <div style={{ fontSize: mobile ? 7 : 8, letterSpacing: 4, opacity: 0.6, marginBottom: 16 }}>SERVICES</div>
                       {['Conversion Website', 'AI Automation', 'Lead Funnel'].map((s, i) => (
                         <div key={s} style={{
-                          fontSize: mobile ? 11 : 13, letterSpacing: 2, padding: '12px 0',
+                          fontSize: mobile ? 12 : 14, letterSpacing: 1.4, padding: '12px 0',
                           borderTop: i === 0 ? '1px solid rgba(0,0,0,0.12)' : 'none',
                           borderBottom: '1px solid rgba(0,0,0,0.12)', fontWeight: 500
                         }}>{s.toUpperCase()}</div>
@@ -216,19 +216,19 @@ export default function BusinessCard() {
                     <div style={{ fontSize: 8, letterSpacing: 2, color: colors.accent }}>★★★★★</div>
                   </div>
                   <div style={{ fontSize: mobile ? 10 : 11, letterSpacing: 1, color: colors.accent, fontWeight: 600 }}>BOOK A CALL</div>
-                  <div style={{ fontSize: mobile ? 9 : 10, color: colors.textMuted, marginTop: 2 }}>Let's discuss your project</div>
+                  <div style={{ fontSize: mobile ? 9 : 10, color: '#cbd5e1', marginTop: 2 }}>Let's discuss your project</div>
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}>
                   <div style={{ display: 'flex', gap: mobile ? 8 : 10 }}>
-                    <input placeholder="Name" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: 'rgba(255,255,255,0.05)', color: colors.text, outline: 'none' }} />
-                    <input placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: 'rgba(255,255,255,0.05)', color: colors.text, outline: 'none' }} />
+                    <input placeholder="Name" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
                   </div>
-                  <input placeholder="Email" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: 'rgba(255,255,255,0.05)', color: colors.text, outline: 'none' }} />
-                  <input placeholder="Business Name" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: 'rgba(255,255,255,0.05)', color: colors.text, outline: 'none' }} />
-                  <textarea placeholder="Tell me about your project..." rows={mobile ? 3 : 4} style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: 'rgba(255,255,255,0.05)', color: colors.text, outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+                  <input placeholder="Email" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <input placeholder="Business Name" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <textarea placeholder="Tell me about your project..." rows={mobile ? 3 : 4} style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
                   <button style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
                 </div>
-                <div style={{ marginTop: mobile ? 10 : 14, fontSize: mobile ? 9 : 10, color: colors.textMuted, display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ marginTop: mobile ? 10 : 14, fontSize: mobile ? 10 : 11, color: '#d1d5db', display: 'flex', justifyContent: 'space-between' }}>
                   <span>long@longnguyenofficial.com</span>
                   <a href="https://www.linkedin.com/in/long-nguyen-a3b6326a" target="_blank" style={{ color: colors.accent, textDecoration: 'none' }}>LinkedIn →</a>
                 </div>
