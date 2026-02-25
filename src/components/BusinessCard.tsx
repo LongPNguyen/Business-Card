@@ -31,19 +31,27 @@ const cardThemes = {
 export default function BusinessCard() {
   const [p, setP] = useState(0)
   const [scrolled, setScrolled] = useState(false)
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768
+  const [mobile, setMobile] = useState<boolean | null>(null)
 
   useEffect(() => {
+    const onResize = () => setMobile(window.innerWidth < 768)
     const onScroll = () => {
       const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
-      setP(window.scrollY / h)
+      const progress = Math.max(0, Math.min(1, window.scrollY / h))
+      setP(progress)
       setScrolled(window.scrollY > 50)
     }
+    onResize()
     onScroll()
+    window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', () => window.location.reload())
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
+
+  if (mobile === null) return <div style={{ minHeight: '100vh', background: colors.primary }} />
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
 
@@ -51,8 +59,8 @@ export default function BusinessCard() {
   let cardOpacity = 0, hookOpacity = 0
   let contentKey = 'intro'
   let sectionLabel = ''
-  let cardWidth = mobile ? 340 : 460
-  let cardHeight = mobile ? 280 : 260
+  let cardWidth = mobile ? 340 : 520
+  let cardHeight = mobile ? 280 : 300
   let currentTheme = cardThemes.intro
 
   if (p < 0.06) {
@@ -86,12 +94,12 @@ export default function BusinessCard() {
     const t = (p - 0.72) / 0.10
     cardOpacity = 1; rx = mix(8, 180, t); ry = mix(15, 0, t); sc = mix(1.02, mobile ? 1.0 : 0.98, t)
     contentKey = 'services'
-    cardWidth = mix(mobile ? 340 : 460, mobile ? 360 : 760, t)
-    cardHeight = mix(mobile ? 280 : 260, mobile ? 520 : 420, t)
+    cardWidth = mix(mobile ? 340 : 520, mobile ? 360 : 860, t)
+    cardHeight = mix(mobile ? 280 : 300, mobile ? 520 : 460, t)
   } else {
-    cardOpacity = 1; rx = 180; ry = 0; sc = 1
+    cardOpacity = 1; rx = 180; ry = 0; sc = mobile ? 1 : 1.02
     sectionLabel = 'GET IN TOUCH'; contentKey = 'contact'
-    cardWidth = mobile ? 360 : 760; cardHeight = mobile ? 520 : 420
+    cardWidth = mobile ? 360 : 860; cardHeight = mobile ? 520 : 460; ty = mobile ? 0 : -12
   }
 
   return (
@@ -182,7 +190,7 @@ export default function BusinessCard() {
                   {contentKey === 'services' && (
                     <div style={{ textAlign: 'center', width: '100%' }}>
                       <div style={{ fontSize: mobile ? 7 : 8, letterSpacing: 4, opacity: 0.6, marginBottom: 16 }}>SERVICES</div>
-                      {['Web Design', 'AI Automation', 'Lead Generation'].map((s, i) => (
+                      {['Conversion Website', 'AI Automation', 'Lead Funnel'].map((s, i) => (
                         <div key={s} style={{
                           fontSize: mobile ? 11 : 13, letterSpacing: 2, padding: '12px 0',
                           borderTop: i === 0 ? '1px solid rgba(0,0,0,0.12)' : 'none',
@@ -226,14 +234,7 @@ export default function BusinessCard() {
                 </div>
               </div>
 
-              {rx < 90 && !mobile && (
-                <>
-                  <div style={{ position: 'absolute', left: -4, top: 0, width: 8, height: '100%', background: `linear-gradient(180deg, ${currentTheme.accentText} 0%, #0d0d0d 100%)`, transform: 'rotateY(-90deg)', transformOrigin: 'right', borderRadius: '4px 0 0 4px' }} />
-                  <div style={{ position: 'absolute', right: -4, top: 0, width: 8, height: '100%', background: `linear-gradient(180deg, ${currentTheme.accentText} 0%, #0d0d0d 100%)`, transform: 'rotateY(90deg)', transformOrigin: 'left', borderRadius: '0 4px 4px 0' }} />
-                  <div style={{ position: 'absolute', top: -4, left: 0, width: '100%', height: 8, background: currentTheme.accentText, transform: 'rotateX(90deg)', transformOrigin: 'bottom', borderRadius: '4px 4px 0 0' }} />
-                  <div style={{ position: 'absolute', bottom: -4, left: 0, width: '100%', height: 8, background: '#0d0d0d', transform: 'rotateX(-90deg)', transformOrigin: 'top', borderRadius: '0 0 4px 4px' }} />
-                </>
-              )}
+              {/* Removed 3D edges - they cause visual glitches at corners */}
             </div>
           </div>
 
