@@ -130,7 +130,7 @@ export default function HomePage() {
   else {
     // Contact (back of card)
     cardOpacity = 1
-    rx = 180; ry = 0; sc = 0.98
+    rx = 180; ry = 0; sc = 0.94; ty = mobile ? -6 : 0
     sectionTitle = 'CONTACT'
     contentKey = 'contact'
   }
@@ -174,7 +174,7 @@ export default function HomePage() {
           transition: 'opacity 0.3s'
         }}>
           <div style={{
-            width: mobile ? 300 : 380, height: mobile ? 180 : 220,
+            width: mobile ? 320 : 380, height: mobile ? 240 : 220,
             transformStyle: 'preserve-3d',
             transform: `translate(${tx}px, ${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`,
             transition: 'transform 0.2s ease-out'
@@ -256,18 +256,20 @@ export default function HomePage() {
               background: 'linear-gradient(150deg, #1a1a1a 0%, #0d0d0d 100%)',
               boxShadow: '0 25px 50px rgba(0,0,0,0.6)',
               overflow: 'hidden',
-              display: 'flex'
+              display: 'flex',
+              flexDirection: mobile ? 'column' : 'row'
             }}>
               {/* Left side - Info */}
               <div style={{ 
-                flex: 1, padding: '20px 16px', 
+                flex: 1, padding: mobile ? '12px 12px 8px' : '20px 16px', 
                 display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-                borderRight: '1px solid rgba(201,162,39,0.2)'
+                borderRight: mobile ? 'none' : '1px solid rgba(201,162,39,0.2)',
+                borderBottom: mobile ? '1px solid rgba(201,162,39,0.2)' : 'none'
               }}>
                 {/* Logo & Name */}
                 <div>
                   <div style={{ 
-                    fontSize: 32, fontFamily: 'Georgia, Times, serif', 
+                    fontSize: mobile ? 24 : 32, fontFamily: 'Georgia, Times, serif', 
                     color: '#c9a227', letterSpacing: 2, marginBottom: 4
                   }}>LN</div>
                   <div style={{ fontSize: 8, letterSpacing: 3, color: '#c9a227', opacity: 0.8 }}>• LONG NGUYEN •</div>
@@ -289,14 +291,14 @@ export default function HomePage() {
               
               {/* Right side - contact form */}
               <div style={{ 
-                width: '48%', padding: '14px 12px',
+                width: mobile ? '100%' : '48%', padding: mobile ? '10px 12px 12px' : '14px 12px',
                 display: 'flex', flexDirection: 'column', justifyContent: 'center',
-                gap: 8
+                gap: mobile ? 6 : 8
               }}>
                 <div style={{ fontSize: 8, letterSpacing: 1.4, color: '#c9a227', fontWeight: 600 }}>BOOK A CALL</div>
-                <input placeholder="Name" style={{fontSize:10,padding:'8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
-                <input placeholder="Email" style={{fontSize:10,padding:'8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
-                <button style={{padding:'8px 10px',fontSize:10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
+                <input placeholder="Name" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                <input placeholder="Email" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                <button style={{padding: mobile ? '7px 9px' : '8px 10px',fontSize: mobile ? 9 : 10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
                 <div style={{fontSize:8,color:'#94a3b8'}}>Reply in 24 hours</div>
               </div>
             </div>
