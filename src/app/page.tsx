@@ -5,12 +5,15 @@ import { useEffect, useState } from 'react'
 export default function HomePage() {
   const [p, setP] = useState(0)
   const [ready, setReady] = useState(false)
+  const [mobile, setMobile] = useState(false)
 
   useEffect(() => {
     setReady(true)
     let snapTimeout: NodeJS.Timeout
-    const sections = [0, 0.12, 0.35, 0.55, 0.75, 0.92] // snap points
+    const sections = [0, 0.22, 0.46, 0.70, 0.93] // snap points: hook, intro, founder, services, contact
     
+    const onResize = () => setMobile(window.innerWidth < 768)
+
     const onScroll = () => {
       const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
       const newP = window.scrollY / h
@@ -27,9 +30,12 @@ export default function HomePage() {
         }
       }, 150)
     }
+    onResize()
     onScroll()
+    window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
+      window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
       clearTimeout(snapTimeout)
     }
@@ -46,86 +52,86 @@ export default function HomePage() {
   let contentKey = 'intro' // intro, founder, services, contact
   let sectionTitle = ''
 
-  if (p < 0.10) {
-    // Hook
+  if (p < 0.08) {
+    // Hook - intro text
     hookOpacity = 1
     cardOpacity = 0
     sectionTitle = ''
     contentKey = 'intro'
   }
-  else if (p < 0.18) {
-    // Card enters
-    const t = (p - 0.10) / 0.08
+  else if (p < 0.15) {
+    // Card enters from hook
+    const t = (p - 0.08) / 0.07
     hookOpacity = mix(1, 0, t)
     cardOpacity = mix(0, 1, t)
-    rx = mix(60, 5, t)
-    ry = mix(-90, 0, t)
-    sc = mix(0.5, 1, t)
-    sectionTitle = 'CLIENT ACQUISITION — HOOK'
+    rx = mix(45, 5, t)
+    ry = mix(-60, 0, t)
+    sc = mix(0.6, 1, t)
+    sectionTitle = ''
     contentKey = 'intro'
   }
-  else if (p < 0.35) {
+  else if (p < 0.30) {
     // Dwell on intro
     cardOpacity = 1
     rx = 5; ry = 0; sc = 1
-    sectionTitle = 'CLIENT ACQUISITION — HOOK'
+    sectionTitle = 'THE CARD'
     contentKey = 'intro'
   }
-  else if (p < 0.42) {
-    // Zoom transition (content stays as intro during zoom)
-    const t = (p - 0.35) / 0.07
+  else if (p < 0.38) {
+    // Transition to founder (gentle zoom)
+    const t = (p - 0.30) / 0.08
     cardOpacity = 1
-    rx = mix(5, 18, t)
-    ry = mix(0, -30, t)
-    sc = mix(1, 2, t)
-    tx = mix(0, 80, t)
-    ty = mix(0, 60, t)
-    sectionTitle = '' // No title during transition
-    contentKey = 'intro' // Keep intro until zoom completes
+    rx = mix(5, 8, t)
+    ry = mix(0, -15, t)
+    sc = mix(1, 1.1, t)
+    tx = mix(0, 30, t)
+    ty = mix(0, 20, t)
+    sectionTitle = ''
+    contentKey = t > 0.5 ? 'founder' : 'intro'
   }
   else if (p < 0.55) {
     // Dwell on founder
     cardOpacity = 1
-    rx = 18; ry = -30; sc = 2; tx = 80; ty = 60
-    sectionTitle = 'WHY CLIENTS HIRE ME'
+    rx = 8; ry = -15; sc = 1.1; tx = 20; ty = 12
+    sectionTitle = 'THE FOUNDER'
     contentKey = 'founder'
   }
   else if (p < 0.62) {
-    // Zoom transition to services
+    // Transition to services
     const t = (p - 0.55) / 0.07
     cardOpacity = 1
-    rx = mix(18, 5, t)
-    ry = mix(-30, 0, t)
-    sc = mix(2, 1.5, t)
-    tx = mix(80, 0, t)
-    ty = mix(60, 20, t)
+    rx = mix(8, 3, t)
+    ry = mix(-15, 10, t)
+    sc = mix(1.1, 1.0, t)
+    tx = mix(30, -20, t)
+    ty = mix(20, 10, t)
     sectionTitle = ''
-    contentKey = 'founder'
+    contentKey = t > 0.5 ? 'services' : 'founder'
   }
-  else if (p < 0.75) {
-    // Dwell on services - centered, slight tilt, readable scale
+  else if (p < 0.78) {
+    // Dwell on services
     cardOpacity = 1
-    rx = 5; ry = 0; sc = 1.5; tx = 0; ty = 20
-    sectionTitle = 'HOW I GET YOU LEADS'
+    rx = 3; ry = 10; sc = 1.0; tx = -12; ty = 6
+    sectionTitle = 'SERVICES'
     contentKey = 'services'
   }
-  else if (p < 0.85) {
-    // Flip transition
-    const t = (p - 0.75) / 0.10
+  else if (p < 0.88) {
+    // Flip to back
+    const t = (p - 0.78) / 0.10
     cardOpacity = 1
-    rx = mix(5, 180, t)
-    ry = mix(0, 0, t)
-    sc = mix(1.5, 1, t)
-    tx = mix(0, 0, t)
-    ty = mix(20, 0, t)
+    rx = mix(3, 180, t)
+    ry = mix(10, 0, t)
+    sc = mix(1.0, 0.96, t)
+    tx = mix(-20, 0, t)
+    ty = mix(10, 0, t)
     sectionTitle = ''
     contentKey = 'services'
   }
   else {
-    // Contact
+    // Contact (back of card)
     cardOpacity = 1
-    rx = 180; ry = 0; sc = 1.1
-    sectionTitle = 'BOOK YOUR GROWTH CALL'
+    rx = 180; ry = 0; sc = 0.98
+    sectionTitle = 'CONTACT'
     contentKey = 'contact'
   }
 
@@ -140,21 +146,21 @@ export default function HomePage() {
           <div style={{
             position: 'absolute',
             opacity: hookOpacity,
-            transition: 'opacity 0.4s',
+            transition: 'opacity 0.3s',
             textAlign: 'center',
             padding: 20
           }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: '#64748b', marginBottom: 16 }}>INTRODUCING</div>
-            <div style={{ fontSize: 32, fontWeight: 600, color: '#f1f5f9', marginBottom: 12 }}>The Client Acquisition Card</div>
-            <div style={{ fontSize: 15, color: '#94a3b8' }}>Scroll through the conversation</div>
+            <div style={{ fontSize: 11, letterSpacing: 4, color: '#c9a227', marginBottom: 12 }}>LONG NGUYEN</div>
+            <div style={{ fontSize: 28, fontWeight: 500, color: '#f1f5f9', marginBottom: 10, fontFamily: 'Georgia, serif' }}>Digital Business Card</div>
+            <div style={{ fontSize: 13, color: '#64748b' }}>Scroll to explore</div>
           </div>
         )}
 
         {/* Section Title */}
         {sectionTitle && (
           <div style={{
-            position: 'absolute', top: 28, left: '50%', transform: 'translateX(-50%)',
-            fontSize: 24, letterSpacing: 1.5, color: '#e2e8f0', fontWeight: 800, textTransform: 'uppercase',
+            position: 'absolute', top: 24, left: '50%', transform: 'translateX(-50%)',
+            fontSize: mobile ? 15 : 22, letterSpacing: 1.6, color: '#e8d48b', fontWeight: 700,
             textAlign: 'center', textShadow: '0 6px 24px rgba(0,0,0,0.45)',
             transition: 'opacity 0.3s',
             opacity: 1
@@ -168,162 +174,144 @@ export default function HomePage() {
           transition: 'opacity 0.3s'
         }}>
           <div style={{
-            width: 340, height: 200,
+            width: mobile ? 300 : 380, height: mobile ? 180 : 220,
             transformStyle: 'preserve-3d',
             transform: `translate(${tx}px, ${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`,
             transition: 'transform 0.2s ease-out'
           }}>
-            {/* FRONT */}
+            {/* FRONT - Brushed Gold Metal */}
             <div style={{
-              position: 'absolute', inset: 0, borderRadius: 16, padding: 24,
+              position: 'absolute', inset: 0, borderRadius: 16,
               backfaceVisibility: 'hidden', transform: 'translateZ(5px)',
-              background: 'linear-gradient(150deg, #1e293b, #0f172a)',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              color: 'white'
-            }}>
-              {/* Intro content */}
-              {contentKey === 'intro' && (
-                <>
-                  <div>
-                    <div style={{ fontSize: 9, letterSpacing: 3, color: '#64748b', marginBottom: 6 }}>LONG NGUYEN</div>
-                    <div style={{ fontSize: 24, fontWeight: 600 }}>Digital Growth</div>
-                    <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 4 }}>Strategy & Design</div>
-                  </div>
-                  <div style={{ position: 'absolute', bottom: 24, left: 24 }}>
-                    <div style={{ fontSize: 15, fontWeight: 500 }}>I build websites that bring you qualified leads.</div>
-                    <div style={{ fontSize: 10, color: '#475569', marginTop: 4 }}>bc.post2site.com</div>
-                  </div>
-                </>
-              )}
-
-              {/* Founder content */}
-              {contentKey === 'founder' && (
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
-                  <div style={{ fontSize: 9, letterSpacing: 3, color: '#64748b', marginBottom: 8 }}>FOUNDER</div>
-                  <div style={{ fontSize: 26, fontWeight: 600, marginBottom: 8 }}>Long Nguyen</div>
-                  <div style={{ fontSize: 14, color: '#94a3b8', lineHeight: 1.6 }}>
-                    I help local businesses attract better prospects and turn traffic into booked calls.
-                  </div>
-                </div>
-              )}
-
-              {/* Services content */}
-              {contentKey === 'services' && (
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {[
-                      { icon: '◈', label: 'Conversion Website', sub: 'Pages built to generate inquiries' },
-                      { icon: '◇', label: 'Offer Positioning', sub: 'Clear message that attracts buyers' },
-                      { icon: '⬡', label: 'Lead Funnel', sub: 'CTA flow from visitor to call' }
-                    ].map((s, i) => (
-                      <div key={s.label} style={{
-                        display: 'flex', alignItems: 'center', gap: 12,
-                        padding: '8px 12px',
-                        background: `linear-gradient(135deg, rgba(255,255,255,${0.04 + i * 0.01}), rgba(255,255,255,0.02))`,
-                        borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)'
-                      }}>
-                        <span style={{ 
-                          fontSize: 16, color: '#64748b',
-                          width: 24, textAlign: 'center'
-                        }}>{s.icon}</span>
-                        <div>
-                          <div style={{ fontSize: 13, fontWeight: 500, color: '#f1f5f9' }}>{s.label}</div>
-                          <div style={{ fontSize: 9, color: '#475569', marginTop: 1 }}>{s.sub}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Logo */}
-              <div style={{
-                position: 'absolute', top: 24, right: 24,
-                width: 44, height: 44, borderRadius: 12,
-                background: 'linear-gradient(135deg, #334155, #1e293b)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid rgba(255,255,255,0.1)',
-                fontSize: 14, fontWeight: 700
-              }}>LN</div>
-            </div>
-
-            {/* BACK */}
-            <div style={{
-              position: 'absolute', inset: 0, borderRadius: 16, padding: 20,
-              backfaceVisibility: 'hidden', transform: 'rotateX(180deg) translateZ(5px)',
-              background: 'linear-gradient(165deg, #ffffff, #f1f5f9)',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,1)',
-              color: '#0f172a',
-              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+              background: 'linear-gradient(160deg, #e8d48b 0%, #c9a227 25%, #d4b84a 50%, #c9a227 75%, #a88a1c 100%)',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(0,0,0,0.2)',
               overflow: 'hidden'
             }}>
-              {/* Subtle pattern overlay */}
+              {/* Brushed metal texture */}
               <div style={{
-                position: 'absolute', inset: 0, opacity: 0.03,
-                backgroundImage: 'radial-gradient(circle at 1px 1px, #000 1px, transparent 0)',
-                backgroundSize: '20px 20px'
+                position: 'absolute', inset: 0,
+                background: 'repeating-linear-gradient(90deg, transparent 0px, rgba(255,255,255,0.1) 1px, transparent 2px, transparent 4px)',
+                opacity: 0.6
+              }} />
+              <div style={{
+                position: 'absolute', inset: 0,
+                background: 'repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0px, transparent 1px, transparent 3px)',
+                opacity: 0.8
               }} />
               
-              {/* Top section */}
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{
-                  width: 48, height: 48, borderRadius: 12,
-                  background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(15,23,42,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
-                  fontSize: 16, fontWeight: 600, color: 'white', letterSpacing: 1
-                }}>LN</div>
-                <div>
-                  <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: -0.3 }}>Long Nguyen</div>
-                  <div style={{ fontSize: 10, color: '#64748b', marginTop: 2, letterSpacing: 0.5 }}>Digital Growth Partner</div>
-                </div>
-              </div>
+              {/* Content container */}
+              <div style={{ 
+                position: 'relative', height: '100%', padding: 24,
+                display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+                color: '#1a1409'
+              }}>
+                {/* Intro */}
+                {contentKey === 'intro' && (
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ 
+                      fontSize: 48, fontWeight: 300, fontFamily: 'Georgia, Times, serif', 
+                      letterSpacing: 4, lineHeight: 1,
+                      textShadow: '0 1px 0 rgba(255,255,255,0.3)'
+                    }}>LN</div>
+                    <div style={{ fontSize: 9, letterSpacing: 4, marginTop: 10, fontWeight: 500 }}>★ LONG NGUYEN ★</div>
+                    <div style={{ width: 50, height: 1, background: 'rgba(0,0,0,0.25)', margin: '10px auto' }} />
+                    <div style={{ fontSize: 8, letterSpacing: 3, opacity: 0.7, fontWeight: 500 }}>DIGITAL GROWTH</div>
+                    <div style={{ fontSize: 8, letterSpacing: 1, marginTop: 4, opacity: 0.5 }}>• • • • •</div>
+                  </div>
+                )}
 
-              {/* Contact details */}
-              <div style={{ position: 'relative', display: 'flex', gap: 16, fontSize: 10, color: '#475569' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ opacity: 0.6 }}>✉</span>
-                  <span>long@longnguyenofficial.com</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ opacity: 0.6 }}>⌘</span>
-                  <span>longnguyenofficial.com</span>
-                </div>
-              </div>
+                {/* Founder */}
+                {contentKey === 'founder' && (
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 9, letterSpacing: 4, opacity: 0.6, marginBottom: 6, fontWeight: 500 }}>THE FOUNDER</div>
+                    <div style={{ fontSize: 22, fontFamily: 'Georgia, Times, serif', fontWeight: 400 }}>Long Nguyen</div>
+                    <div style={{ width: 40, height: 1, background: 'rgba(0,0,0,0.2)', margin: '10px auto' }} />
+                    <div style={{ fontSize: 9, letterSpacing: 1, opacity: 0.7, lineHeight: 1.7, maxWidth: 200 }}>
+                      Websites that turn visitors<br/>into booked calls
+                    </div>
+                  </div>
+                )}
 
-              {/* CTA */}
-              <div style={{ position: 'relative' }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input placeholder="your@email.com" style={{
-                    flex: 1, padding: '12px 14px', fontSize: 12,
-                    border: 'none', borderRadius: 8, outline: 'none',
-                    background: 'rgba(15,23,42,0.05)',
-                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.06)'
-                  }} />
-                  <button style={{
-                    padding: '12px 18px', fontSize: 11, fontWeight: 600, letterSpacing: 0.5,
-                    background: 'linear-gradient(145deg, #1e293b, #0f172a)', color: 'white',
-                    border: 'none', borderRadius: 8,
-                    boxShadow: '0 2px 8px rgba(15,23,42,0.3)'
-                  }}>Book Call</button>
-                </div>
+                {/* Services */}
+                {contentKey === 'services' && (
+                  <div style={{ textAlign: 'center', width: '100%' }}>
+                    <div style={{ fontSize: 8, letterSpacing: 4, opacity: 0.6, marginBottom: 14, fontWeight: 500 }}>SERVICES</div>
+                    {['Web Design', 'Brand Strategy', 'Lead Generation'].map((s, i) => (
+                      <div key={s} style={{
+                        fontSize: 11, letterSpacing: 2, padding: '10px 0',
+                        borderTop: i === 0 ? '1px solid rgba(0,0,0,0.12)' : 'none',
+                        borderBottom: '1px solid rgba(0,0,0,0.12)',
+                        fontWeight: 500
+                      }}>{s.toUpperCase()}</div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Edges */}
-            <div style={{ position: 'absolute', left: -5, top: 0, width: 10, height: '100%', background: '#12121d', transform: 'rotateY(-90deg)', transformOrigin: 'right' }} />
-            <div style={{ position: 'absolute', right: -5, top: 0, width: 10, height: '100%', background: '#12121d', transform: 'rotateY(90deg)', transformOrigin: 'left' }} />
-            <div style={{ position: 'absolute', top: -5, left: 0, width: '100%', height: 10, background: '#12121d', transform: 'rotateX(90deg)', transformOrigin: 'bottom' }} />
-            <div style={{ position: 'absolute', bottom: -5, left: 0, width: '100%', height: 10, background: '#12121d', transform: 'rotateX(-90deg)', transformOrigin: 'top' }} />
+            {/* BACK - Matte Black with Gold */}
+            <div style={{
+              position: 'absolute', inset: 0, borderRadius: 16,
+              backfaceVisibility: 'hidden', transform: 'rotateX(180deg) translateZ(5px)',
+              background: 'linear-gradient(150deg, #1a1a1a 0%, #0d0d0d 100%)',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.6)',
+              overflow: 'hidden',
+              display: 'flex'
+            }}>
+              {/* Left side - Info */}
+              <div style={{ 
+                flex: 1, padding: '20px 16px', 
+                display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+                borderRight: '1px solid rgba(201,162,39,0.2)'
+              }}>
+                {/* Logo & Name */}
+                <div>
+                  <div style={{ 
+                    fontSize: 32, fontFamily: 'Georgia, Times, serif', 
+                    color: '#c9a227', letterSpacing: 2, marginBottom: 4
+                  }}>LN</div>
+                  <div style={{ fontSize: 8, letterSpacing: 3, color: '#c9a227', opacity: 0.8 }}>• LONG NGUYEN •</div>
+                </div>
+                
+                {/* Title */}
+                <div>
+                  <div style={{ fontSize: 9, letterSpacing: 2, color: '#c9a227', marginBottom: 2 }}>PROFESSIONAL</div>
+                  <div style={{ color: '#c9a227', fontSize: 10, letterSpacing: 1 }}>★★★★★</div>
+                </div>
+                
+                {/* Contact */}
+                <div style={{ fontSize: 8, color: '#888', lineHeight: 1.8, letterSpacing: 0.5 }}>
+                  <div>longnguyenofficial.com</div>
+                  <div>long@post2site.com</div>
+                  <div style={{ marginTop: 6, color: '#c9a227', fontSize: 7 }}>• • • • •</div>
+                </div>
+              </div>
+              
+              {/* Right side - contact form */}
+              <div style={{ 
+                width: '48%', padding: '14px 12px',
+                display: 'flex', flexDirection: 'column', justifyContent: 'center',
+                gap: 8
+              }}>
+                <div style={{ fontSize: 8, letterSpacing: 1.4, color: '#c9a227', fontWeight: 600 }}>BOOK A CALL</div>
+                <input placeholder="Name" style={{fontSize:10,padding:'8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                <input placeholder="Email" style={{fontSize:10,padding:'8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                <button style={{padding:'8px 10px',fontSize:10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
+                <div style={{fontSize:8,color:'#94a3b8'}}>Reply in 24 hours</div>
+              </div>
+            </div>
+
+            {/* Edges - gold/black gradient */}
+            <div style={{ position: 'absolute', left: -5, top: 0, width: 10, height: '100%', background: 'linear-gradient(180deg, #a88a1c 0%, #0d0d0d 100%)', transform: 'rotateY(-90deg)', transformOrigin: 'right' }} />
+            <div style={{ position: 'absolute', right: -5, top: 0, width: 10, height: '100%', background: 'linear-gradient(180deg, #a88a1c 0%, #0d0d0d 100%)', transform: 'rotateY(90deg)', transformOrigin: 'left' }} />
+            <div style={{ position: 'absolute', top: -5, left: 0, width: '100%', height: 10, background: '#a88a1c', transform: 'rotateX(90deg)', transformOrigin: 'bottom' }} />
+            <div style={{ position: 'absolute', bottom: -5, left: 0, width: '100%', height: 10, background: '#0d0d0d', transform: 'rotateX(-90deg)', transformOrigin: 'top' }} />
           </div>
         </div>
 
         {/* Progress */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: '#1e293b' }}>
-          <div style={{ height: '100%', width: `${p * 100}%`, background: '#475569' }} />
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: 'rgba(201,162,39,0.15)' }}>
+          <div style={{ height: '100%', width: `${p * 100}%`, background: 'linear-gradient(90deg, #c9a227, #e8d48b)' }} />
         </div>
       </div>
     </div>
