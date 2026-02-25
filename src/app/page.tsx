@@ -51,6 +51,7 @@ export default function HomePage() {
   let hookOpacity = 0
   let contentKey = 'intro' // intro, founder, services, contact
   let sectionTitle = ''
+  let showMobileContactOverlay = false
 
   if (p < 0.08) {
     // Hook - intro text
@@ -122,8 +123,8 @@ export default function HomePage() {
     rx = mix(3, 180, t)
     ry = mix(10, 0, t)
     sc = mix(1.0, 0.96, t)
-    tx = mix(-20, 0, t)
-    ty = mix(10, 0, t)
+    tx = mix(-12, 0, t)
+    ty = mix(6, mobile ? -8 : 0, t)
     sectionTitle = ''
     contentKey = 'services'
   }
@@ -139,7 +140,7 @@ export default function HomePage() {
     <div style={{ background: '#030712', minHeight: '500vh' }}>
       <div style={{
         position: 'sticky', top: 0, height: '100vh', width: '100%',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'
+        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible'
       }}>
         {/* Hook */}
         {hookOpacity > 0 && (
@@ -174,7 +175,7 @@ export default function HomePage() {
           transition: 'opacity 0.3s'
         }}>
           <div style={{
-            width: mobile ? 320 : 380, height: mobile ? 240 : 220,
+            width: mobile ? 320 : 380, height: mobile ? 260 : 220,
             transformStyle: 'preserve-3d',
             transform: `translate(${tx}px, ${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`,
             transition: 'transform 0.2s ease-out'
@@ -249,57 +250,39 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* BACK - Matte Black with Gold */}
+            {/* BACK - Contact */}
             <div style={{
               position: 'absolute', inset: 0, borderRadius: 16,
               backfaceVisibility: 'hidden', transform: 'rotateX(180deg) translateZ(5px)',
-              background: 'linear-gradient(150deg, #1a1a1a 0%, #0d0d0d 100%)',
+              background: 'linear-gradient(150deg, #161616 0%, #0d0d0d 100%)',
               boxShadow: '0 25px 50px rgba(0,0,0,0.6)',
               overflow: 'hidden',
-              display: 'flex',
-              flexDirection: mobile ? 'column' : 'row'
+              color: '#f8fafc'
             }}>
-              {/* Left side - Info */}
-              <div style={{ 
-                flex: 1, padding: mobile ? '12px 12px 8px' : '20px 16px', 
-                display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-                borderRight: mobile ? 'none' : '1px solid rgba(201,162,39,0.2)',
-                borderBottom: mobile ? '1px solid rgba(201,162,39,0.2)' : 'none'
+              <div style={{
+                height: '100%',
+                padding: mobile ? '12px' : '16px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: mobile ? 8 : 10
               }}>
-                {/* Logo & Name */}
                 <div>
-                  <div style={{ 
-                    fontSize: mobile ? 24 : 32, fontFamily: 'Georgia, Times, serif', 
-                    color: '#c9a227', letterSpacing: 2, marginBottom: 4
-                  }}>LN</div>
-                  <div style={{ fontSize: 8, letterSpacing: 3, color: '#c9a227', opacity: 0.8 }}>• LONG NGUYEN •</div>
+                  <div style={{ fontSize: mobile ? 8 : 9, letterSpacing: 2, color: '#c9a227', fontWeight: 600 }}>BOOK A CALL</div>
+                  <div style={{ fontSize: mobile ? 13 : 15, fontWeight: 600, marginTop: 4 }}>Get more leads from your website</div>
+                  <div style={{ fontSize: mobile ? 9 : 10, color: '#a1a1aa', marginTop: 3 }}>I’ll send a focused plan in 24 hours.</div>
                 </div>
-                
-                {/* Title */}
-                <div>
-                  <div style={{ fontSize: 9, letterSpacing: 2, color: '#c9a227', marginBottom: 2 }}>PROFESSIONAL</div>
-                  <div style={{ color: '#c9a227', fontSize: 10, letterSpacing: 1 }}>★★★★★</div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: mobile ? 6 : 7 }}>
+                  <input placeholder="Name" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                  <input placeholder="Email" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+                  {!mobile && <input placeholder="Business" style={{fontSize:10,padding:'8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />}
+                  <button style={{padding: mobile ? '7px 9px' : '8px 10px',fontSize: mobile ? 9 : 10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
                 </div>
-                
-                {/* Contact */}
-                <div style={{ fontSize: 8, color: '#888', lineHeight: 1.8, letterSpacing: 0.5 }}>
-                  <div>longnguyenofficial.com</div>
-                  <div>long@post2site.com</div>
-                  <div style={{ marginTop: 6, color: '#c9a227', fontSize: 7 }}>• • • • •</div>
+
+                <div style={{ fontSize: mobile ? 8 : 9, color: '#cbd5e1' }}>
+                  long@longnguyenofficial.com
                 </div>
-              </div>
-              
-              {/* Right side - contact form */}
-              <div style={{ 
-                width: mobile ? '100%' : '48%', padding: mobile ? '10px 12px 12px' : '14px 12px',
-                display: 'flex', flexDirection: 'column', justifyContent: 'center',
-                gap: mobile ? 6 : 8
-              }}>
-                <div style={{ fontSize: 8, letterSpacing: 1.4, color: '#c9a227', fontWeight: 600 }}>BOOK A CALL</div>
-                <input placeholder="Name" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
-                <input placeholder="Email" style={{fontSize: mobile ? 9 : 10,padding: mobile ? '7px 9px' : '8px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
-                <button style={{padding: mobile ? '7px 9px' : '8px 10px',fontSize: mobile ? 9 : 10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
-                <div style={{fontSize:8,color:'#94a3b8'}}>Reply in 24 hours</div>
               </div>
             </div>
 
@@ -310,6 +293,27 @@ export default function HomePage() {
             <div style={{ position: 'absolute', bottom: -5, left: 0, width: '100%', height: 10, background: '#0d0d0d', transform: 'rotateX(-90deg)', transformOrigin: 'top' }} />
           </div>
         </div>
+
+
+        {showMobileContactOverlay && (
+          <div style={{
+            position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+            width: 320, maxWidth: '90vw', borderRadius: 16,
+            background: 'linear-gradient(150deg, #161616 0%, #0d0d0d 100%)',
+            border: '1px solid rgba(201,162,39,0.28)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)',
+            padding: 14, zIndex: 30
+          }}>
+            <div style={{ fontSize: 10, letterSpacing: 1.4, color: '#c9a227', fontWeight: 700 }}>BOOK A CALL</div>
+            <div style={{ fontSize: 15, fontWeight: 600, marginTop: 4, color: '#f8fafc' }}>Get more leads from your website</div>
+            <div style={{ fontSize: 10, color: '#a1a1aa', marginTop: 4 }}>Reply in 24 hours with your growth plan.</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 10 }}>
+              <input placeholder="Name" style={{fontSize:10,padding:'9px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+              <input placeholder="Email" style={{fontSize:10,padding:'9px 10px',borderRadius:6,border:'1px solid rgba(201,162,39,0.35)',background:'rgba(255,255,255,0.06)',color:'#e2e8f0',outline:'none'}} />
+              <button style={{padding:'9px 10px',fontSize:10,fontWeight:700,letterSpacing:0.5,background:'#c9a227',color:'#111',border:'none',borderRadius:6}}>Send</button>
+            </div>
+            <div style={{ fontSize: 9, color: '#cbd5e1', marginTop: 8 }}>long@longnguyenofficial.com</div>
+          </div>
+        )}
 
         {/* Progress */}
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: 'rgba(201,162,39,0.15)' }}>
