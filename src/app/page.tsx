@@ -1,209 +1,331 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-
-type StoryStage = {
-  label: string
-  title: string
-  body: string
-  chips: string[]
-}
-
-const STAGES: StoryStage[] = [
-  {
-    label: 'Hook',
-    title: 'Websites that turn visitors into customers.',
-    body: 'For local businesses that want growth, not just a pretty homepage.',
-    chips: ['Clear message', 'Premium trust', 'Action-driven'],
-  },
-  {
-    label: 'Problem',
-    title: 'Most business sites leak leads.',
-    body: 'People visit, get confused, and leave before taking the next step.',
-    chips: ['Weak offer', 'No CTA flow', 'Low trust'],
-  },
-  {
-    label: 'Solution',
-    title: 'I build conversion-first web systems.',
-    body: 'Positioning, design, and funnel structure that guide visitors into conversations.',
-    chips: ['Offer clarity', 'Conversion pages', 'Lead capture'],
-  },
-  {
-    label: 'Outcome',
-    title: 'More qualified calls and better close rates.',
-    body: 'When your message and flow are right, your site starts selling for you.',
-    chips: ['Higher trust', 'Better leads', 'More bookings'],
-  },
-  {
-    label: 'Next Step',
-    title: 'Let’s map your fastest growth upgrade.',
-    body: 'Send your current site and offer. I’ll send a focused conversion plan.',
-    chips: ['Book call', 'Get audit', 'Start now'],
-  },
-]
+import { useEffect, useState } from 'react'
 
 export default function HomePage() {
-  const [scroll, setScroll] = useState(0)
-  const [mounted, setMounted] = useState(false)
-  const [mobile, setMobile] = useState(false)
-  const [fade, setFade] = useState(true)
+  const [p, setP] = useState(0)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
-
-    const handleResize = () => setMobile(window.innerWidth < 768)
-    const handleScroll = () => {
-      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1)
-      setScroll(Math.min(window.scrollY / max, 1))
+    setReady(true)
+    let snapTimeout: NodeJS.Timeout
+    const sections = [0, 0.12, 0.35, 0.55, 0.75, 0.92] // snap points
+    
+    const onScroll = () => {
+      const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
+      const newP = window.scrollY / h
+      setP(newP)
+      
+      // Snap after scrolling stops
+      clearTimeout(snapTimeout)
+      snapTimeout = setTimeout(() => {
+        const closest = sections.reduce((a, b) => 
+          Math.abs(b - newP) < Math.abs(a - newP) ? b : a
+        )
+        if (Math.abs(closest - newP) > 0.02 && Math.abs(closest - newP) < 0.12) {
+          window.scrollTo({ top: closest * h, behavior: 'smooth' })
+        }
+      }, 150)
     }
-
-    handleResize()
-    handleScroll()
-    window.addEventListener('resize', handleResize)
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
-      window.removeEventListener('resize', handleResize)
-      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(snapTimeout)
     }
   }, [])
 
-  const stage = Math.min(4, Math.floor(scroll * 5))
-  const current = STAGES[stage]
+  if (!ready) return <div style={{ minHeight: '100vh', background: '#030712' }} />
 
-  useEffect(() => {
-    setFade(false)
-    const t = setTimeout(() => setFade(true), 80)
-    return () => clearTimeout(t)
-  }, [stage])
+  const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
 
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
-  const s = scroll
+  // Clear sections - content changes AFTER zoom completes
+  let rx = 0, ry = 0, sc = 1, tx = 0, ty = 0
+  let cardOpacity = 0
+  let hookOpacity = 0
+  let contentKey = 'intro' // intro, founder, services, contact
+  let sectionTitle = ''
 
-  // Start close/full-size, then zoom out while rotating/flipping through story
-  const rotateX = lerp(12, 182, s)
-  const rotateY = lerp(-8, 4, s)
-  const rotateZ = lerp(0, -5, Math.min(s * 1.2, 1))
-  const scale = lerp(1.22, 0.82, s)
-
-  const panX = s < 0.55 ? lerp(0, 0, s / 0.55) : lerp(0, mobile ? -10 : -20, (s - 0.55) / 0.45)
-  const panY = s < 0.6 ? lerp(0, 0, s / 0.6) : lerp(0, mobile ? 12 : 18, (s - 0.6) / 0.4)
-
-  const cardW = mobile ? 300 : 560
-  const cardH = mobile ? 460 : 340
-
-  const frontOpacity = s < 0.56 ? 1 : Math.max(0, 1 - (s - 0.56) * 10)
-  const backOpacity = s > 0.44 ? Math.min(1, (s - 0.44) * 10) : 0
-
-  const progressDots = useMemo(
-    () => STAGES.map((_, i) => i <= stage),
-    [stage]
-  )
-
-  if (!mounted) return <div className="min-h-screen bg-[#030712]" />
+  if (p < 0.10) {
+    // Hook
+    hookOpacity = 1
+    cardOpacity = 0
+    sectionTitle = ''
+    contentKey = 'intro'
+  }
+  else if (p < 0.18) {
+    // Card enters
+    const t = (p - 0.10) / 0.08
+    hookOpacity = mix(1, 0, t)
+    cardOpacity = mix(0, 1, t)
+    rx = mix(60, 5, t)
+    ry = mix(-90, 0, t)
+    sc = mix(0.5, 1, t)
+    sectionTitle = 'CLIENT ACQUISITION — HOOK'
+    contentKey = 'intro'
+  }
+  else if (p < 0.35) {
+    // Dwell on intro
+    cardOpacity = 1
+    rx = 5; ry = 0; sc = 1
+    sectionTitle = 'CLIENT ACQUISITION — HOOK'
+    contentKey = 'intro'
+  }
+  else if (p < 0.42) {
+    // Zoom transition (content stays as intro during zoom)
+    const t = (p - 0.35) / 0.07
+    cardOpacity = 1
+    rx = mix(5, 18, t)
+    ry = mix(0, -30, t)
+    sc = mix(1, 2, t)
+    tx = mix(0, 80, t)
+    ty = mix(0, 60, t)
+    sectionTitle = '' // No title during transition
+    contentKey = 'intro' // Keep intro until zoom completes
+  }
+  else if (p < 0.55) {
+    // Dwell on founder
+    cardOpacity = 1
+    rx = 18; ry = -30; sc = 2; tx = 80; ty = 60
+    sectionTitle = 'WHY CLIENTS HIRE ME'
+    contentKey = 'founder'
+  }
+  else if (p < 0.62) {
+    // Zoom transition to services
+    const t = (p - 0.55) / 0.07
+    cardOpacity = 1
+    rx = mix(18, 5, t)
+    ry = mix(-30, 0, t)
+    sc = mix(2, 1.5, t)
+    tx = mix(80, 0, t)
+    ty = mix(60, 20, t)
+    sectionTitle = ''
+    contentKey = 'founder'
+  }
+  else if (p < 0.75) {
+    // Dwell on services - centered, slight tilt, readable scale
+    cardOpacity = 1
+    rx = 5; ry = 0; sc = 1.5; tx = 0; ty = 20
+    sectionTitle = 'HOW I GET YOU LEADS'
+    contentKey = 'services'
+  }
+  else if (p < 0.85) {
+    // Flip transition
+    const t = (p - 0.75) / 0.10
+    cardOpacity = 1
+    rx = mix(5, 180, t)
+    ry = mix(0, 0, t)
+    sc = mix(1.5, 1, t)
+    tx = mix(0, 0, t)
+    ty = mix(20, 0, t)
+    sectionTitle = ''
+    contentKey = 'services'
+  }
+  else {
+    // Contact
+    cardOpacity = 1
+    rx = 180; ry = 0; sc = 1.1
+    sectionTitle = 'BOOK YOUR GROWTH CALL'
+    contentKey = 'contact'
+  }
 
   return (
-    <main className="bg-[#030712] min-h-[540vh] text-white">
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.08),transparent_35%),radial-gradient(circle_at_80%_85%,rgba(255,255,255,0.06),transparent_35%)]" />
-
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 text-center">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-slate-300">{current.label}</p>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            {progressDots.map((on, i) => (
-              <span key={i} className={`h-1.5 rounded-full transition-all ${on ? 'w-8 bg-white' : 'w-4 bg-white/30'}`} />
-            ))}
+    <div style={{ background: '#030712', minHeight: '500vh' }}>
+      <div style={{
+        position: 'sticky', top: 0, height: '100vh', width: '100%',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'
+      }}>
+        {/* Hook */}
+        {hookOpacity > 0 && (
+          <div style={{
+            position: 'absolute',
+            opacity: hookOpacity,
+            transition: 'opacity 0.4s',
+            textAlign: 'center',
+            padding: 20
+          }}>
+            <div style={{ fontSize: 12, letterSpacing: 4, color: '#64748b', marginBottom: 16 }}>INTRODUCING</div>
+            <div style={{ fontSize: 32, fontWeight: 600, color: '#f1f5f9', marginBottom: 12 }}>The Client Acquisition Card</div>
+            <div style={{ fontSize: 15, color: '#94a3b8' }}>Scroll through the conversation</div>
           </div>
-        </div>
+        )}
 
-        <div style={{ perspective: 1400 }} className="z-10">
-          <div
-            style={{
-              width: cardW,
-              height: cardH,
-              position: 'relative',
-              transformStyle: 'preserve-3d',
-              transform: `translateX(${panX}px) translateY(${panY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`,
-              transition: 'transform 140ms ease-out',
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: 18,
-                padding: mobile ? 20 : 26,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                backfaceVisibility: 'hidden',
-                transform: 'translateZ(5px)',
-                background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-                boxShadow: '0 40px 90px -25px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.12)',
-                opacity: frontOpacity,
-              }}
-            >
-              <div className={`transition-all duration-500 ${fade ? 'opacity-100 translate-y-0' : 'opacity-30 translate-y-1'}`}>
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] tracking-[0.28em] text-slate-300 uppercase">Long Nguyen</p>
-                  <span className="w-8 h-8 rounded-full border border-white/35 grid place-items-center text-[11px]">LN</span>
+        {/* Section Title */}
+        {sectionTitle && (
+          <div style={{
+            position: 'absolute', top: 28, left: '50%', transform: 'translateX(-50%)',
+            fontSize: 24, letterSpacing: 1.5, color: '#e2e8f0', fontWeight: 800, textTransform: 'uppercase',
+            textAlign: 'center', textShadow: '0 6px 24px rgba(0,0,0,0.45)',
+            transition: 'opacity 0.3s',
+            opacity: 1
+          }}>{sectionTitle}</div>
+        )}
+
+        {/* Card */}
+        <div style={{ 
+          perspective: 1200,
+          opacity: cardOpacity,
+          transition: 'opacity 0.3s'
+        }}>
+          <div style={{
+            width: 340, height: 200,
+            transformStyle: 'preserve-3d',
+            transform: `translate(${tx}px, ${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`,
+            transition: 'transform 0.2s ease-out'
+          }}>
+            {/* FRONT */}
+            <div style={{
+              position: 'absolute', inset: 0, borderRadius: 16, padding: 24,
+              backfaceVisibility: 'hidden', transform: 'translateZ(5px)',
+              background: 'linear-gradient(150deg, #1e293b, #0f172a)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              color: 'white'
+            }}>
+              {/* Intro content */}
+              {contentKey === 'intro' && (
+                <>
+                  <div>
+                    <div style={{ fontSize: 9, letterSpacing: 3, color: '#64748b', marginBottom: 6 }}>LONG NGUYEN</div>
+                    <div style={{ fontSize: 24, fontWeight: 600 }}>Digital Growth</div>
+                    <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 4 }}>Strategy & Design</div>
+                  </div>
+                  <div style={{ position: 'absolute', bottom: 24, left: 24 }}>
+                    <div style={{ fontSize: 15, fontWeight: 500 }}>I build websites that bring you qualified leads.</div>
+                    <div style={{ fontSize: 10, color: '#475569', marginTop: 4 }}>bc.post2site.com</div>
+                  </div>
+                </>
+              )}
+
+              {/* Founder content */}
+              {contentKey === 'founder' && (
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
+                  <div style={{ fontSize: 9, letterSpacing: 3, color: '#64748b', marginBottom: 8 }}>FOUNDER</div>
+                  <div style={{ fontSize: 26, fontWeight: 600, marginBottom: 8 }}>Long Nguyen</div>
+                  <div style={{ fontSize: 14, color: '#94a3b8', lineHeight: 1.6 }}>
+                    I help local businesses attract better prospects and turn traffic into booked calls.
+                  </div>
                 </div>
+              )}
 
-                <h1 className="mt-6 text-3xl md:text-5xl font-semibold leading-[1.05]">{current.title}</h1>
-                <p className="mt-3 text-slate-200 text-base md:text-lg">{current.body}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {current.chips.map((chip) => (
-                    <span key={chip} className="text-xs px-2.5 py-1 rounded-full border border-white/30 text-slate-200">
-                      {chip}
-                    </span>
-                  ))}
+              {/* Services content */}
+              {contentKey === 'services' && (
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {[
+                      { icon: '◈', label: 'Conversion Website', sub: 'Pages built to generate inquiries' },
+                      { icon: '◇', label: 'Offer Positioning', sub: 'Clear message that attracts buyers' },
+                      { icon: '⬡', label: 'Lead Funnel', sub: 'CTA flow from visitor to call' }
+                    ].map((s, i) => (
+                      <div key={s.label} style={{
+                        display: 'flex', alignItems: 'center', gap: 12,
+                        padding: '8px 12px',
+                        background: `linear-gradient(135deg, rgba(255,255,255,${0.04 + i * 0.01}), rgba(255,255,255,0.02))`,
+                        borderRadius: 10,
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)'
+                      }}>
+                        <span style={{ 
+                          fontSize: 16, color: '#64748b',
+                          width: 24, textAlign: 'center'
+                        }}>{s.icon}</span>
+                        <div>
+                          <div style={{ fontSize: 13, fontWeight: 500, color: '#f1f5f9' }}>{s.label}</div>
+                          <div style={{ fontSize: 9, color: '#475569', marginTop: 1 }}>{s.sub}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Logo */}
+              <div style={{
+                position: 'absolute', top: 24, right: 24,
+                width: 44, height: 44, borderRadius: 12,
+                background: 'linear-gradient(135deg, #334155, #1e293b)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: '1px solid rgba(255,255,255,0.1)',
+                fontSize: 14, fontWeight: 700
+              }}>LN</div>
+            </div>
+
+            {/* BACK */}
+            <div style={{
+              position: 'absolute', inset: 0, borderRadius: 16, padding: 20,
+              backfaceVisibility: 'hidden', transform: 'rotateX(180deg) translateZ(5px)',
+              background: 'linear-gradient(165deg, #ffffff, #f1f5f9)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,1)',
+              color: '#0f172a',
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+              overflow: 'hidden'
+            }}>
+              {/* Subtle pattern overlay */}
+              <div style={{
+                position: 'absolute', inset: 0, opacity: 0.03,
+                backgroundImage: 'radial-gradient(circle at 1px 1px, #000 1px, transparent 0)',
+                backgroundSize: '20px 20px'
+              }} />
+              
+              {/* Top section */}
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{
+                  width: 48, height: 48, borderRadius: 12,
+                  background: 'linear-gradient(145deg, #1e293b, #0f172a)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  boxShadow: '0 4px 12px rgba(15,23,42,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+                  fontSize: 16, fontWeight: 600, color: 'white', letterSpacing: 1
+                }}>LN</div>
+                <div>
+                  <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: -0.3 }}>Long Nguyen</div>
+                  <div style={{ fontSize: 10, color: '#64748b', marginTop: 2, letterSpacing: 0.5 }}>Digital Growth Partner</div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-slate-300">bc.post2site.com</span>
-                <span className="text-[11px] text-slate-300">Kansas City</span>
+              {/* Contact details */}
+              <div style={{ position: 'relative', display: 'flex', gap: 16, fontSize: 10, color: '#475569' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ opacity: 0.6 }}>✉</span>
+                  <span>long@longnguyenofficial.com</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ opacity: 0.6 }}>⌘</span>
+                  <span>longnguyenofficial.com</span>
+                </div>
+              </div>
+
+              {/* CTA */}
+              <div style={{ position: 'relative' }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input placeholder="your@email.com" style={{
+                    flex: 1, padding: '12px 14px', fontSize: 12,
+                    border: 'none', borderRadius: 8, outline: 'none',
+                    background: 'rgba(15,23,42,0.05)',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.06)'
+                  }} />
+                  <button style={{
+                    padding: '12px 18px', fontSize: 11, fontWeight: 600, letterSpacing: 0.5,
+                    background: 'linear-gradient(145deg, #1e293b, #0f172a)', color: 'white',
+                    border: 'none', borderRadius: 8,
+                    boxShadow: '0 2px 8px rgba(15,23,42,0.3)'
+                  }}>Book Call</button>
+                </div>
               </div>
             </div>
 
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: 18,
-                padding: mobile ? 20 : 26,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                backfaceVisibility: 'hidden',
-                transform: 'rotateX(180deg) translateZ(5px)',
-                background: 'linear-gradient(145deg, #f8fafc, #e2e8f0)',
-                boxShadow: '0 40px 90px -25px rgba(0,0,0,0.65)',
-                color: '#0f172a',
-                opacity: backOpacity,
-              }}
-            >
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">Contact</p>
-                <h2 className="mt-4 text-2xl md:text-3xl font-semibold">Book a strategy call</h2>
-                <p className="mt-2 text-slate-600">Tell me your offer and current website. I’ll map what to fix first.</p>
-              </div>
-
-              <div className="space-y-3">
-                <input className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Name" />
-                <input className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Email" />
-                <button className="w-full rounded-md bg-slate-900 text-white py-2.5 text-sm font-semibold">Send Inquiry</button>
-              </div>
-
-              <div className="text-xs text-slate-500">long@longnguyenofficial.com</div>
-            </div>
+            {/* Edges */}
+            <div style={{ position: 'absolute', left: -5, top: 0, width: 10, height: '100%', background: '#12121d', transform: 'rotateY(-90deg)', transformOrigin: 'right' }} />
+            <div style={{ position: 'absolute', right: -5, top: 0, width: 10, height: '100%', background: '#12121d', transform: 'rotateY(90deg)', transformOrigin: 'left' }} />
+            <div style={{ position: 'absolute', top: -5, left: 0, width: '100%', height: 10, background: '#12121d', transform: 'rotateX(90deg)', transformOrigin: 'bottom' }} />
+            <div style={{ position: 'absolute', bottom: -5, left: 0, width: '100%', height: 10, background: '#12121d', transform: 'rotateX(-90deg)', transformOrigin: 'top' }} />
           </div>
         </div>
 
-        <div className="absolute bottom-9 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
-          <a href="#" className="bg-white text-slate-900 px-5 py-2.5 rounded-md text-sm font-semibold">Book a Call</a>
-          <a href="#" className="text-slate-200 text-sm">Get Audit →</a>
+        {/* Progress */}
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: '#1e293b' }}>
+          <div style={{ height: '100%', width: `${p * 100}%`, background: '#475569' }} />
         </div>
       </div>
-    </main>
+    </div>
   )
 }
