@@ -1,0 +1,11 @@
+# Robots.txt for client site
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://DOMAIN.com/sitemap.xml
+
+# Block admin routes from indexing
+User-agent: *
+Disallow: /p2sadmin/
+Disallow: /api/
