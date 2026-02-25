@@ -94,7 +94,7 @@ export default function HomePage() {
     // Dwell on founder
     cardOpacity = 1
     rx = 8; ry = -15; sc = 1.1; tx = 20; ty = 12
-    sectionTitle = 'THE FOUNDER'
+    sectionTitle = 'CLIENT ACQUISITION'
     contentKey = 'founder'
   }
   else if (p < 0.62) {
@@ -152,7 +152,7 @@ export default function HomePage() {
             padding: 20
           }}>
             <div style={{ fontSize: 11, letterSpacing: 4, color: '#c9a227', marginBottom: 12 }}>LONG NGUYEN</div>
-            <div style={{ fontSize: 28, fontWeight: 500, color: '#f1f5f9', marginBottom: 10, fontFamily: 'Georgia, serif' }}>Digital Business Card</div>
+            <div style={{ fontSize: 28, fontWeight: 500, color: '#f1f5f9', marginBottom: 10, fontFamily: 'Georgia, serif' }}>Client Acquisition Card</div>
             <div style={{ fontSize: 13, color: '#64748b' }}>Scroll to explore</div>
           </div>
         )}
@@ -224,7 +224,7 @@ export default function HomePage() {
                 {/* Founder */}
                 {contentKey === 'founder' && (
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: 9, letterSpacing: 4, opacity: 0.6, marginBottom: 6, fontWeight: 500 }}>THE FOUNDER</div>
+                    <div style={{ fontSize: 9, letterSpacing: 4, opacity: 0.6, marginBottom: 6, fontWeight: 500 }}>CLIENT ACQUISITION</div>
                     <div style={{ fontSize: 22, fontFamily: 'Georgia, Times, serif', fontWeight: 400 }}>Long Nguyen</div>
                     <div style={{ width: 40, height: 1, background: 'rgba(0,0,0,0.2)', margin: '10px auto' }} />
                     <div style={{ fontSize: 9, letterSpacing: 1, opacity: 0.7, lineHeight: 1.7, maxWidth: 200 }}>
@@ -237,7 +237,7 @@ export default function HomePage() {
                 {contentKey === 'services' && (
                   <div style={{ textAlign: 'center', width: '100%' }}>
                     <div style={{ fontSize: 8, letterSpacing: 4, opacity: 0.6, marginBottom: 14, fontWeight: 500 }}>SERVICES</div>
-                    {['Web Design', 'Brand Strategy', 'Lead Generation'].map((s, i) => (
+                    {['Web Design', 'AI Automation', 'Lead Generation'].map((s, i) => (
                       <div key={s} style={{
                         fontSize: 11, letterSpacing: 2, padding: '10px 0',
                         borderTop: i === 0 ? '1px solid rgba(0,0,0,0.12)' : 'none',
