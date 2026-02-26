@@ -74,7 +74,7 @@ export default function BusinessCard() {
   } else if (p < 0.14) {
     const t = (p - 0.06) / 0.08
     hookOpacity = mix(1, 0, t); cardOpacity = mix(0, 1, t)
-    rx = mix(50, 5, t); ry = mix(-45, 0, t); sc = mix(0.5, 1, t)
+    rx = mix(50, 5, t); ry = mix(-45, 0, t); sc = mix(0.5, 1, t); ty = mix(160, 0, t)
   } else if (p < 0.28) {
     cardOpacity = 1; rx = 5; ry = 0; sc = 1
     sectionLabel = 'WHO I AM'; contentKey = 'intro'
@@ -160,7 +160,7 @@ export default function BusinessCard() {
           display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible'
         }}>
           {hookOpacity > 0 && (
-            <div style={{ position: 'absolute', opacity: hookOpacity, textAlign: 'center', padding: 24, maxWidth: 600 }}>
+            <div style={{ position: 'absolute', zIndex: 30, opacity: hookOpacity, textAlign: 'center', padding: 24, maxWidth: 600 }}>
               <div style={{ fontSize: 11, letterSpacing: 4, color: colors.accent, marginBottom: 16 }}>KANSAS CITY • WEB DEVELOPER</div>
               <h1 style={{ fontSize: mobile ? 28 : 42, fontWeight: 600, lineHeight: 1.15, marginBottom: 16 }}>
                 Websites that turn visitors into{' '}
@@ -180,7 +180,54 @@ export default function BusinessCard() {
             }}>{sectionLabel}</div>
           )}
 
-          <div style={{ perspective: 1500, opacity: cardOpacity }}>
+          {/* Floor surface with spotlight */}
+          <div style={{
+            position: 'absolute',
+            bottom: mobile ? '8%' : '5%',
+            left: '50%',
+            transform: 'translateX(-50%) rotateX(75deg)',
+            width: mobile ? '140vw' : '120vw',
+            height: mobile ? '60vh' : '80vh',
+            background: 'linear-gradient(180deg, rgba(20,20,25,0.95) 0%, rgba(13,13,18,1) 100%)',
+            pointerEvents: 'none',
+            zIndex: 0
+          }} />
+          
+          {/* Spotlight on floor - shifts with card angle */}
+          <div style={{
+            position: 'absolute',
+            bottom: mobile ? '12%' : '10%',
+            left: '50%',
+            width: mobile ? 280 : 450,
+            height: mobile ? 120 : 180,
+            borderRadius: '50%',
+            background: `radial-gradient(ellipse, ${contentKey === 'intro' ? 'rgba(201,168,76,0.35)' : contentKey === 'founder' ? 'rgba(201,132,106,0.3)' : 'rgba(139,163,201,0.3)'} 0%, ${contentKey === 'intro' ? 'rgba(201,168,76,0.15)' : contentKey === 'founder' ? 'rgba(201,132,106,0.1)' : 'rgba(139,163,201,0.1)'} 40%, transparent 70%)`,
+            filter: 'blur(25px)',
+            opacity: cardOpacity,
+            transform: `translateX(calc(-50% + ${ry * 2}px)) translateY(${rx * 0.5}px) scale(${sc})`,
+            transition: 'background 0.5s ease, transform 0.3s ease-out, opacity 0.3s ease',
+            pointerEvents: 'none',
+            zIndex: 1
+          }} />
+          
+          {/* Secondary spotlight bloom */}
+          <div style={{
+            position: 'absolute',
+            bottom: mobile ? '10%' : '8%',
+            left: '50%',
+            width: mobile ? 200 : 320,
+            height: mobile ? 80 : 120,
+            borderRadius: '50%',
+            background: `radial-gradient(ellipse, ${contentKey === 'intro' ? 'rgba(255,240,200,0.5)' : contentKey === 'founder' ? 'rgba(255,220,200,0.4)' : 'rgba(200,220,255,0.4)'} 0%, transparent 60%)`,
+            filter: 'blur(15px)',
+            opacity: cardOpacity * 0.7,
+            transform: `translateX(calc(-50% + ${ry * 2.5}px)) translateY(${rx * 0.3}px) scale(${sc * 0.9})`,
+            transition: 'background 0.5s ease, transform 0.3s ease-out, opacity 0.3s ease',
+            pointerEvents: 'none',
+            zIndex: 1
+          }} />
+
+          <div style={{ perspective: 1500, opacity: cardOpacity, position: 'relative', zIndex: 2 }}>
             <div style={{
               width: cardWidth, height: cardHeight,
               transformStyle: 'preserve-3d',
