@@ -32,53 +32,28 @@ export default function BusinessCard() {
   const [p, setP] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [mobile, setMobile] = useState<boolean | null>(null)
-  const [lockedP, setLockedP] = useState<number | null>(null)
-
-  // Lock everything when form is focused on mobile
-  useEffect(() => {
-    if (mobile && isFormFocused) {
-      // Lock the current p value
-      setLockedP(p)
-      // Prevent scrolling
-      document.body.style.overflow = 'hidden'
-      document.body.style.touchAction = 'none'
-      document.documentElement.style.overflow = 'hidden'
-    } else {
-      setLockedP(null)
-      document.body.style.overflow = ''
-      document.body.style.touchAction = ''
-      document.documentElement.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-      document.body.style.touchAction = ''
-      document.documentElement.style.overflow = ''
-    }
-  }, [mobile])
 
   useEffect(() => {
     const onResize = () => setMobile(window.innerWidth < 768)
     const onScroll = () => {
-      if (isFormFocused || lockedP !== null) return
       const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
       const progress = Math.max(0, Math.min(1, window.scrollY / h))
       setP(progress)
       setScrolled(window.scrollY > 50)
     }
     onResize()
-    if (!isFormFocused && lockedP === null) onScroll()
+    onScroll()
     window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [isFormFocused, lockedP])
+  }, [])
 
   if (mobile === null) return <div style={{ minHeight: '100vh', background: colors.primary }} />
 
-  // Use locked progress value when form is focused - force to contact phase
-  const progress = (mobile && isFormFocused) ? 0.95 : (lockedP !== null ? lockedP : p)
+  const progress = p
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
   const leadWebhookUrl = process.env.NEXT_PUBLIC_LEAD_WEBHOOK_URL || 'https://formsubmit.co/long@longnguyenofficial.com'
@@ -311,8 +286,6 @@ export default function BusinessCard() {
                 <form 
                   action={leadWebhookUrl} 
                   method="POST"
-                  onFocusCapture={() => setIsFormFocused(true)}
-                  onBlurCapture={() => setTimeout(() => setIsFormFocused(false), 500)}
                   style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}
                 >
                   {/* Lead metadata (for n8n/webhook processing) */}
@@ -342,41 +315,6 @@ export default function BusinessCard() {
         </div>
       </div>
 
-      {/* Mobile form overlay - appears when form is focused */}
-      {mobile && isFormFocused && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(13,13,18,0.98)',
-          zIndex: 9998,
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '80px 24px 24px',
-          overflow: 'auto'
-        }}>
-          <button 
-            onClick={() => setIsFormFocused(false)}
-            style={{
-              position: 'absolute', top: 20, right: 20,
-              background: 'transparent', border: 'none', color: colors.textMuted,
-              fontSize: 28, cursor: 'pointer', padding: 8
-            }}
-          >&times;</button>
-          
-          <div style={{ fontSize: 24, fontFamily: 'Georgia, serif', color: colors.accent, marginBottom: 8 }}>LN</div>
-          <div style={{ fontSize: 11, letterSpacing: 1, color: colors.accent, fontWeight: 600, marginBottom: 24 }}>BOOK A CALL</div>
-          
-          <form action={leadWebhookUrl} method="POST" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input type="hidden" name="source" value="longnguyenofficial.com" />
-            <input name="name" placeholder="Name" required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-            <input name="phone" placeholder="Phone" style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-            <input name="email" type="email" placeholder="Email" required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-            <input name="business" placeholder="Business Name" style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-            <textarea name="message" placeholder="Tell me about your project..." rows={4} required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
-            <button type="submit" style={{ padding: '16px', fontSize: 15, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 12, cursor: 'pointer', marginTop: 8 }}>Send Message</button>
-          </form>
-        </div>
-      )}
 
       <footer style={{ background: '#000', padding: '40px 5vw 30px', borderTop: `1px solid ${colors.border}` }}>
         <div style={{ maxWidth: 600, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
