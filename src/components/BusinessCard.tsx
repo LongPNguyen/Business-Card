@@ -54,6 +54,7 @@ export default function BusinessCard() {
   if (mobile === null) return <div style={{ minHeight: '100vh', background: colors.primary }} />
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
+  const leadWebhookUrl = process.env.NEXT_PUBLIC_LEAD_WEBHOOK_URL || 'https://formsubmit.co/long@longnguyenofficial.com'
 
   const goToPhase = (phase: number) => {
     const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
@@ -246,16 +247,25 @@ export default function BusinessCard() {
                   </div>
                   <div style={{ fontSize: mobile ? 10 : 11, letterSpacing: 1, color: colors.accent, fontWeight: 600 }}>BOOK A CALL</div>
                 </div>
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}>
+                <form 
+                  action={leadWebhookUrl} 
+                  method="POST"
+                  style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}
+                >
+                  {/* Lead metadata (for n8n/webhook processing) */}
+                  <input type="hidden" name="source" value="longnguyenofficial.com" />
+                  <input type="hidden" name="page" value="bc.post2site.com" />
+                  <input type="hidden" name="intent" value="book_call" />
+                  
                   <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', gap: mobile ? 8 : 10 }}>
-                    <input placeholder="Name" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                    <input placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input name="name" placeholder="Name" required style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input name="phone" placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
                   </div>
-                  <input placeholder="Email" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <input placeholder="Business Name" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <textarea placeholder="Tell me about your project..." rows={mobile ? 3 : 4} style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
-                  <button style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
-                </div>
+                  <input name="email" type="email" placeholder="Email" required style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <input name="business" placeholder="Business Name" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <textarea name="message" placeholder="Tell me about your project..." rows={mobile ? 3 : 4} required style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+                  <button type="submit" style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
+                </form>
 {/* Contact info moved to header */}
               </div>
 
