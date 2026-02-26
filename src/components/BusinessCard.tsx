@@ -32,10 +32,12 @@ export default function BusinessCard() {
   const [p, setP] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [mobile, setMobile] = useState<boolean | null>(null)
+  const [isFormFocused, setIsFormFocused] = useState(false)
 
   useEffect(() => {
     const onResize = () => setMobile(window.innerWidth < 768)
     const onScroll = () => {
+      if (mobile && isFormFocused) return
       const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
       const progress = Math.max(0, Math.min(1, window.scrollY / h))
       setP(progress)
@@ -49,7 +51,7 @@ export default function BusinessCard() {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [mobile, isFormFocused])
 
   if (mobile === null) return <div style={{ minHeight: '100vh', background: colors.primary }} />
 
@@ -65,8 +67,8 @@ export default function BusinessCard() {
   let cardOpacity = 0, hookOpacity = 0
   let contentKey = 'intro'
   let sectionLabel = ''
-  let cardWidth = mobile ? 320 : 520
-  let cardHeight = mobile ? 280 : 300
+  let cardWidth = mobile ? 260 : 520
+  let cardHeight = mobile ? 400 : 300
   let currentTheme = cardThemes.intro
 
   if (p < 0.06) {
@@ -100,12 +102,12 @@ export default function BusinessCard() {
     const t = (p - 0.72) / 0.10
     cardOpacity = 1; rx = mix(8, 180, t); ry = mix(15, 0, t); sc = mix(1.02, mobile ? 1.0 : 0.98, t)
     contentKey = 'services'
-    cardWidth = mix(mobile ? 320 : 520, mobile ? 332 : 860, t)
-    cardHeight = mix(mobile ? 280 : 300, mobile ? 520 : 460, t)
+    cardWidth = mix(mobile ? 260 : 520, mobile ? 300 : 860, t)
+    cardHeight = mix(mobile ? 400 : 300, mobile ? 520 : 460, t)
   } else {
     cardOpacity = 1; rx = 180; ry = 0; sc = mobile ? 1 : 1.02
     sectionLabel = 'GET IN TOUCH'; contentKey = 'contact'
-    cardWidth = mobile ? 332 : 860; cardHeight = mobile ? 520 : 460; ty = mobile ? 0 : -12
+    cardWidth = mobile ? 300 : 860; cardHeight = mobile ? 520 : 460; ty = mobile ? 0 : -12
   }
 
   return (
@@ -180,26 +182,13 @@ export default function BusinessCard() {
             }}>{sectionLabel}</div>
           )}
 
-          {/* Floor surface with spotlight */}
-          <div style={{
-            position: 'absolute',
-            bottom: mobile ? '8%' : '5%',
-            left: '50%',
-            transform: 'translateX(-50%) rotateX(75deg)',
-            width: mobile ? '140vw' : '120vw',
-            height: mobile ? '60vh' : '80vh',
-            background: 'linear-gradient(180deg, rgba(20,20,25,0.95) 0%, rgba(13,13,18,1) 100%)',
-            pointerEvents: 'none',
-            zIndex: 0
-          }} />
-          
           {/* Spotlight on floor - shifts with card angle */}
           <div style={{
             position: 'absolute',
-            bottom: mobile ? '12%' : '10%',
+            bottom: contentKey === 'contact' ? (mobile ? '18%' : '12%') : (mobile ? '10%' : '10%'),
             left: '50%',
-            width: mobile ? 280 : 450,
-            height: mobile ? 120 : 180,
+            width: mobile ? 240 : 450,
+            height: mobile ? 100 : 180,
             borderRadius: '50%',
             background: `radial-gradient(ellipse, ${contentKey === 'intro' ? 'rgba(201,168,76,0.35)' : contentKey === 'founder' ? 'rgba(201,132,106,0.3)' : 'rgba(139,163,201,0.3)'} 0%, ${contentKey === 'intro' ? 'rgba(201,168,76,0.15)' : contentKey === 'founder' ? 'rgba(201,132,106,0.1)' : 'rgba(139,163,201,0.1)'} 40%, transparent 70%)`,
             filter: 'blur(25px)',
@@ -213,10 +202,10 @@ export default function BusinessCard() {
           {/* Secondary spotlight bloom */}
           <div style={{
             position: 'absolute',
-            bottom: mobile ? '10%' : '8%',
+            bottom: contentKey === 'contact' ? (mobile ? '16%' : '10%') : (mobile ? '8%' : '8%'),
             left: '50%',
-            width: mobile ? 200 : 320,
-            height: mobile ? 80 : 120,
+            width: mobile ? 160 : 320,
+            height: mobile ? 60 : 120,
             borderRadius: '50%',
             background: `radial-gradient(ellipse, ${contentKey === 'intro' ? 'rgba(255,240,200,0.5)' : contentKey === 'founder' ? 'rgba(255,220,200,0.4)' : 'rgba(200,220,255,0.4)'} 0%, transparent 60%)`,
             filter: 'blur(15px)',
@@ -297,6 +286,8 @@ export default function BusinessCard() {
                 <form 
                   action={leadWebhookUrl} 
                   method="POST"
+                  onFocusCapture={() => setIsFormFocused(true)}
+                  onBlurCapture={() => setTimeout(() => setIsFormFocused(false), 150)}
                   style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}
                 >
                   {/* Lead metadata (for n8n/webhook processing) */}
@@ -305,12 +296,12 @@ export default function BusinessCard() {
                   <input type="hidden" name="intent" value="book_call" />
                   
                   <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', gap: mobile ? 8 : 10 }}>
-                    <input name="name" placeholder="Name" required style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                    <input name="phone" placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input name="name" placeholder="Name" required style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input name="phone" placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
                   </div>
-                  <input name="email" type="email" placeholder="Email" required style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <input name="business" placeholder="Business Name" style={{ fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <textarea name="message" placeholder="Tell me about your project..." rows={mobile ? 3 : 4} required style={{ flex: 1, fontSize: mobile ? 11 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+                  <input name="email" type="email" placeholder="Email" required style={{ fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <input name="business" placeholder="Business Name" style={{ fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                  <textarea name="message" placeholder="Tell me about your project..." rows={mobile ? 3 : 4} required style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
                   <button type="submit" style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
                 </form>
 {/* Contact info moved to header */}
