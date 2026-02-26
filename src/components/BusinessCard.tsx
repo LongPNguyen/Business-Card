@@ -32,28 +32,53 @@ export default function BusinessCard() {
   const [p, setP] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [mobile, setMobile] = useState<boolean | null>(null)
-  const [isFormFocused, setIsFormFocused] = useState(false)
+  const [lockedP, setLockedP] = useState<number | null>(null)
+
+  // Lock everything when form is focused on mobile
+  useEffect(() => {
+    if (mobile && isFormFocused) {
+      // Lock the current p value
+      setLockedP(p)
+      // Prevent scrolling
+      document.body.style.overflow = 'hidden'
+      document.body.style.touchAction = 'none'
+      document.documentElement.style.overflow = 'hidden'
+    } else {
+      setLockedP(null)
+      document.body.style.overflow = ''
+      document.body.style.touchAction = ''
+      document.documentElement.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+      document.body.style.touchAction = ''
+      document.documentElement.style.overflow = ''
+    }
+  }, [mobile])
 
   useEffect(() => {
     const onResize = () => setMobile(window.innerWidth < 768)
     const onScroll = () => {
-      if (mobile && isFormFocused) return
+      if (isFormFocused || lockedP !== null) return
       const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
       const progress = Math.max(0, Math.min(1, window.scrollY / h))
       setP(progress)
       setScrolled(window.scrollY > 50)
     }
     onResize()
-    onScroll()
+    if (!isFormFocused && lockedP === null) onScroll()
     window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [mobile, isFormFocused])
+  }, [isFormFocused, lockedP])
 
   if (mobile === null) return <div style={{ minHeight: '100vh', background: colors.primary }} />
+
+  // Use locked progress value when form is focused - force to contact phase
+  const progress = (mobile && isFormFocused) ? 0.95 : (lockedP !== null ? lockedP : p)
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
   const leadWebhookUrl = process.env.NEXT_PUBLIC_LEAD_WEBHOOK_URL || 'https://formsubmit.co/long@longnguyenofficial.com'
@@ -71,35 +96,35 @@ export default function BusinessCard() {
   let cardHeight = mobile ? 400 : 300
   let currentTheme = cardThemes.intro
 
-  if (p < 0.06) {
+  if (progress < 0.06) {
     hookOpacity = 1; cardOpacity = 0
-  } else if (p < 0.14) {
-    const t = (p - 0.06) / 0.08
+  } else if (progress < 0.14) {
+    const t = (progress - 0.06) / 0.08
     hookOpacity = mix(1, 0, t); cardOpacity = mix(0, 1, t)
     rx = mix(50, 5, t); ry = mix(-45, 0, t); sc = mix(0.5, 1, t); ty = mix(160, 0, t)
-  } else if (p < 0.28) {
+  } else if (progress < 0.28) {
     cardOpacity = 1; rx = 5; ry = 0; sc = 1
     sectionLabel = 'WHO I AM'; contentKey = 'intro'
-  } else if (p < 0.36) {
-    const t = (p - 0.28) / 0.08
+  } else if (progress < 0.36) {
+    const t = (progress - 0.28) / 0.08
     cardOpacity = 1; rx = mix(5, 12, t); ry = mix(0, -20, t); sc = mix(1, 1.1, t)
     contentKey = t > 0.5 ? 'founder' : 'intro'
     currentTheme = cardThemes.founder
-  } else if (p < 0.50) {
+  } else if (progress < 0.50) {
     cardOpacity = 1; rx = 12; ry = -20; sc = 1.1
     sectionLabel = 'WHAT I DO'; contentKey = 'founder'
     currentTheme = cardThemes.founder
-  } else if (p < 0.58) {
-    const t = (p - 0.50) / 0.08
+  } else if (progress < 0.58) {
+    const t = (progress - 0.50) / 0.08
     cardOpacity = 1; rx = mix(12, 8, t); ry = mix(-20, 15, t); sc = mix(1.1, 1.05, t)
     contentKey = t > 0.5 ? 'services' : 'founder'
     currentTheme = cardThemes.services
-  } else if (p < 0.72) {
+  } else if (progress < 0.72) {
     cardOpacity = 1; rx = 8; ry = 15; sc = 1.05
     sectionLabel = 'HOW I HELP'; contentKey = 'services'
     currentTheme = cardThemes.services
-  } else if (p < 0.82) {
-    const t = (p - 0.72) / 0.10
+  } else if (progress < 0.82) {
+    const t = (progress - 0.72) / 0.10
     cardOpacity = 1; rx = mix(8, 180, t); ry = mix(15, 0, t); sc = mix(1.02, mobile ? 1.0 : 0.98, t)
     contentKey = 'services'
     cardWidth = mix(mobile ? 260 : 520, mobile ? 300 : 860, t)
@@ -177,7 +202,7 @@ export default function BusinessCard() {
 
           {sectionLabel && cardOpacity > 0.5 && contentKey !== 'contact' && (
             <div style={{
-              position: 'absolute', top: mobile ? 'calc(50% - 190px)' : 'calc(50% - 220px)', left: '50%', transform: 'translateX(-50%)',
+              position: 'absolute', top: mobile ? 'calc(50% - 240px)' : 'calc(50% - 220px)', left: '50%', transform: 'translateX(-50%)',
               fontSize: mobile ? 12 : 14, letterSpacing: 2.2, color: '#f0d98a', fontWeight: 700, opacity: 0.95
             }}>{sectionLabel}</div>
           )}
@@ -287,7 +312,7 @@ export default function BusinessCard() {
                   action={leadWebhookUrl} 
                   method="POST"
                   onFocusCapture={() => setIsFormFocused(true)}
-                  onBlurCapture={() => setTimeout(() => setIsFormFocused(false), 150)}
+                  onBlurCapture={() => setTimeout(() => setIsFormFocused(false), 500)}
                   style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}
                 >
                   {/* Lead metadata (for n8n/webhook processing) */}
@@ -312,10 +337,46 @@ export default function BusinessCard() {
           </div>
 
           <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: 'rgba(201,168,76,0.15)' }}>
-            <div style={{ height: '100%', width: `${p * 100}%`, background: `linear-gradient(90deg, ${colors.accent}, #e8d48b)` }} />
+            <div style={{ height: '100%', width: `${progress * 100}%`, background: `linear-gradient(90deg, ${colors.accent}, #e8d48b)` }} />
           </div>
         </div>
       </div>
+
+      {/* Mobile form overlay - appears when form is focused */}
+      {mobile && isFormFocused && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(13,13,18,0.98)',
+          zIndex: 9998,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '80px 24px 24px',
+          overflow: 'auto'
+        }}>
+          <button 
+            onClick={() => setIsFormFocused(false)}
+            style={{
+              position: 'absolute', top: 20, right: 20,
+              background: 'transparent', border: 'none', color: colors.textMuted,
+              fontSize: 28, cursor: 'pointer', padding: 8
+            }}
+          >&times;</button>
+          
+          <div style={{ fontSize: 24, fontFamily: 'Georgia, serif', color: colors.accent, marginBottom: 8 }}>LN</div>
+          <div style={{ fontSize: 11, letterSpacing: 1, color: colors.accent, fontWeight: 600, marginBottom: 24 }}>BOOK A CALL</div>
+          
+          <form action={leadWebhookUrl} method="POST" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <input type="hidden" name="source" value="longnguyenofficial.com" />
+            <input name="name" placeholder="Name" required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="phone" placeholder="Phone" style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="email" type="email" placeholder="Email" required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="business" placeholder="Business Name" style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <textarea name="message" placeholder="Tell me about your project..." rows={4} required style={{ fontSize: 16, padding: '14px 16px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+            <button type="submit" style={{ padding: '16px', fontSize: 15, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 12, cursor: 'pointer', marginTop: 8 }}>Send Message</button>
+          </form>
+        </div>
+      )}
 
       <footer style={{ background: '#000', padding: '40px 5vw 30px', borderTop: `1px solid ${colors.border}` }}>
         <div style={{ maxWidth: 600, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
