@@ -32,6 +32,7 @@ export default function BusinessCard() {
   const [p, setP] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [mobile, setMobile] = useState<boolean | null>(null)
+  const [showContactForm, setShowContactForm] = useState(false)
 
   useEffect(() => {
     const onResize = () => setMobile(window.innerWidth < 768)
@@ -57,6 +58,7 @@ export default function BusinessCard() {
 
   const mix = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
   const leadWebhookUrl = process.env.NEXT_PUBLIC_LEAD_WEBHOOK_URL || 'https://formsubmit.co/long@longnguyenofficial.com'
+  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fbc.post2site.com'
 
   const goToPhase = (phase: number) => {
     const h = Math.max(1, document.body.scrollHeight - window.innerHeight)
@@ -161,6 +163,7 @@ export default function BusinessCard() {
           position: 'sticky', top: 0, height: '100vh', width: '100%',
           display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible'
         }}>
+
           {hookOpacity > 0 && (
             <div style={{ position: 'absolute', zIndex: 30, opacity: hookOpacity, textAlign: 'center', padding: 24, maxWidth: 600 }}>
               <div style={{ fontSize: 11, letterSpacing: 4, color: colors.accent, marginBottom: 16 }}>KANSAS CITY • WEB DEVELOPER</div>
@@ -172,6 +175,23 @@ export default function BusinessCard() {
                 Full-stack development + AI automation for local businesses ready to scale.
               </p>
               <div style={{ fontSize: 13, color: colors.textMuted, opacity: 0.7 }}>↓ Scroll to learn more</div>
+              {mobile && (
+                <div style={{ marginTop: 16, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 8, background: 'rgba(13,13,18,0.55)', border: `1px solid ${colors.border}`, borderRadius: 12, padding: 10 }}>
+                  <img src={qrUrl} alt="QR to bc.post2site.com" style={{ width: 92, height: 92, borderRadius: 8 }} />
+                  <span style={{ fontSize: 11, color: '#d1d5db' }}>Scan to open card</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!mobile && hookOpacity > 0 && (
+            <div style={{
+              position: 'absolute', right: '7%', top: '52%', transform: 'translateY(-50%)', zIndex: 30,
+              opacity: hookOpacity, background: 'rgba(13,13,18,0.55)', border: `1px solid ${colors.border}`,
+              borderRadius: 14, padding: 12, textAlign: 'center', backdropFilter: 'blur(12px)'
+            }}>
+              <img src={qrUrl} alt="QR to bc.post2site.com" style={{ width: 120, height: 120, borderRadius: 10, display: 'block' }} />
+              <div style={{ marginTop: 8, fontSize: 12, color: '#d1d5db' }}>Scan to open</div>
             </div>
           )}
 
@@ -270,39 +290,61 @@ export default function BusinessCard() {
                 backfaceVisibility: 'hidden', transform: 'rotateX(180deg) translateZ(5px)',
                 background: 'linear-gradient(150deg, #1a1a1a 0%, #0d0d0d 100%)',
                 boxShadow: '0 30px 60px rgba(0,0,0,0.6)',
-                padding: mobile ? 20 : 32, color: colors.text, display: 'flex', flexDirection: 'column'
+                padding: mobile ? 24 : 32, color: colors.text, display: 'flex', flexDirection: 'column'
               }}>
-                <div style={{ marginBottom: mobile ? 10 : 16 }}>
+                <div style={{ marginBottom: mobile ? 16 : 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <div style={{ fontSize: mobile ? 20 : 26, fontFamily: 'Georgia, serif', color: colors.accent, letterSpacing: 2 }}>LN</div>
+                    <div style={{ fontSize: mobile ? 24 : 26, fontFamily: 'Georgia, serif', color: colors.accent, letterSpacing: 2 }}>LN</div>
                     <div style={{ fontSize: 8, letterSpacing: 2, color: colors.accent }}>★★★★★</div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: mobile ? 9 : 10, color: '#9ca3af', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: mobile ? 10 : 10, color: '#9ca3af', marginBottom: 8 }}>
                     <span>long@longnguyenofficial.com</span>
                     <a href="https://www.linkedin.com/in/long-nguyen-a3b6326a" target="_blank" style={{ color: colors.accent, textDecoration: 'none' }}>LinkedIn →</a>
                   </div>
-                  <div style={{ fontSize: mobile ? 10 : 11, letterSpacing: 1, color: colors.accent, fontWeight: 600 }}>BOOK A CALL</div>
                 </div>
-                <form 
-                  action={leadWebhookUrl} 
-                  method="POST"
-                  style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: mobile ? 8 : 10 }}
-                >
-                  {/* Lead metadata (for n8n/webhook processing) */}
-                  <input type="hidden" name="source" value="longnguyenofficial.com" />
-                  <input type="hidden" name="page" value="bc.post2site.com" />
-                  <input type="hidden" name="intent" value="book_call" />
-                  
-                  <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', gap: mobile ? 8 : 10 }}>
-                    <input name="name" placeholder="Name" required style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                    <input name="phone" placeholder="Phone" style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+
+                {/* Mobile: Just show button to open overlay */}
+                {mobile ? (
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+                    <div style={{ fontSize: 14, color: colors.textMuted, marginBottom: 20, lineHeight: 1.6 }}>
+                      Let's discuss your project
+                    </div>
+                    <button 
+                      onClick={() => setShowContactForm(true)}
+                      style={{ 
+                        padding: '16px 32px', fontSize: 14, fontWeight: 700, 
+                        background: colors.accent, color: colors.primary, 
+                        border: 'none', borderRadius: 12, cursor: 'pointer',
+                        width: '100%', maxWidth: 200
+                      }}
+                    >
+                      Book a Call
+                    </button>
+                    <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 16 }}>
+                      Free consultation
+                    </div>
                   </div>
-                  <input name="email" type="email" placeholder="Email" required style={{ fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <input name="business" placeholder="Business Name" style={{ fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
-                  <textarea name="message" placeholder="Tell me about your project..." rows={mobile ? 3 : 4} required style={{ flex: 1, fontSize: mobile ? 16 : 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
-                  <button type="submit" style={{ padding: '12px', fontSize: mobile ? 12 : 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
-                </form>
-{/* Contact info moved to header */}
+                ) : (
+                  /* Desktop: Show full form */
+                  <form 
+                    action={leadWebhookUrl} 
+                    method="POST"
+                    style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}
+                  >
+                    <input type="hidden" name="source" value="longnguyenofficial.com" />
+                    <input type="hidden" name="page" value="bc.post2site.com" />
+                    <input type="hidden" name="intent" value="book_call" />
+                    
+                    <div style={{ display: 'flex', gap: 10 }}>
+                      <input name="name" placeholder="Name" required style={{ flex: 1, fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                      <input name="phone" placeholder="Phone" style={{ flex: 1, fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    </div>
+                    <input name="email" type="email" placeholder="Email" required style={{ fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <input name="business" placeholder="Business Name" style={{ fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+                    <textarea name="message" placeholder="Tell me about your project..." rows={4} required style={{ flex: 1, fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+                    <button type="submit" style={{ padding: '12px', fontSize: 13, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 10, cursor: 'pointer' }}>Send Message</button>
+                  </form>
+                )}
               </div>
 
               {/* Removed 3D edges - they cause visual glitches at corners */}
@@ -315,6 +357,43 @@ export default function BusinessCard() {
         </div>
       </div>
 
+
+      {/* Mobile contact form overlay */}
+      {showContactForm && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(13,13,18,0.98)',
+          zIndex: 9998,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '80px 24px 24px',
+          overflow: 'auto'
+        }}>
+          <button 
+            onClick={() => setShowContactForm(false)}
+            style={{
+              position: 'absolute', top: 20, right: 20,
+              background: 'transparent', border: 'none', color: colors.textMuted,
+              fontSize: 32, cursor: 'pointer', padding: 8, lineHeight: 1
+            }}
+          >&times;</button>
+          
+          <div style={{ fontSize: 28, fontFamily: 'Georgia, serif', color: colors.accent, marginBottom: 8 }}>LN</div>
+          <div style={{ fontSize: 12, letterSpacing: 1, color: colors.accent, fontWeight: 600, marginBottom: 24 }}>BOOK A CALL</div>
+          <p style={{ fontSize: 14, color: colors.textMuted, marginBottom: 24, lineHeight: 1.6 }}>Let's discuss how I can help grow your business.</p>
+          
+          <form action={leadWebhookUrl} method="POST" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <input type="hidden" name="source" value="bc.post2site.com" />
+            <input name="name" placeholder="Name" required style={{ fontSize: 16, padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="phone" placeholder="Phone" style={{ fontSize: 16, padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="email" type="email" placeholder="Email" required style={{ fontSize: 16, padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <input name="business" placeholder="Business Name" style={{ fontSize: 16, padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none' }} />
+            <textarea name="message" placeholder="Tell me about your project..." rows={4} required style={{ fontSize: 16, padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(201,168,76,0.45)', background: 'rgba(255,255,255,0.09)', color: '#f8fafc', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+            <button type="submit" style={{ padding: '18px', fontSize: 16, fontWeight: 700, background: colors.accent, color: colors.primary, border: 'none', borderRadius: 12, cursor: 'pointer', marginTop: 8 }}>Send Message</button>
+          </form>
+        </div>
+      )}
 
       <footer style={{ background: '#000', padding: '40px 5vw 30px', borderTop: `1px solid ${colors.border}` }}>
         <div style={{ maxWidth: 600, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
